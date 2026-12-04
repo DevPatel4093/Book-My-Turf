@@ -152,15 +152,9 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
     }
 
     val paymentService: DemoPaymentService = DemoPaymentService()
-    var demoPaymentMode = androidx.compose.runtime.mutableStateOf(DemoPaymentMode.SUCCESS)
-        private set
+
     var paymentErrorMessage = androidx.compose.runtime.mutableStateOf<String?>(null)
         private set
-
-    fun setDemoPaymentMode(mode: DemoPaymentMode) {
-        demoPaymentMode.value = mode
-        paymentService.mode = mode
-    }
 
     fun resetPaymentState() {
         paymentState.value = PaymentState.IDLE
@@ -187,8 +181,6 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
                 customerName = profile.value.name,
                 paymentMethod = paymentMethod
             )
-            // Ensure demo payment simulation is in SUCCESS mode
-            paymentService.mode = DemoPaymentMode.SUCCESS
             val txId = draft.transactionId.ifBlank {
                 val result = paymentService.processPayment(paymentRequest)
                 if (result is PaymentResult.Success) result.transactionId else "BMT-DEMO-" + java.util.UUID.randomUUID().toString().replace("-", "").take(8).uppercase()

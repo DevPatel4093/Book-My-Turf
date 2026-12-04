@@ -15,7 +15,7 @@ data class ProfileRow(
     @SerialName("is_admin") val isAdmin: Boolean = false,
     val disabled: Boolean = false
 ) {
-    fun toProfile() = UserProfile(name, phone, email, location)
+    fun toProfile() = UserProfile(name, phone, email, location, id)
 }
 
 @Serializable
@@ -71,8 +71,12 @@ data class BookingRow(
     val customer: String = "Player",
     @SerialName("payment_method") val paymentMethod: String = "DEMO_UPI",
     @SerialName("payment_status") val paymentStatus: String = "DEMO_PAID",
-    @SerialName("transaction_id") val transactionId: String = ""
+    @SerialName("transaction_id") val transactionId: String = "",
+    @SerialName("user_id") val userId: String = "",
+    @SerialName("created_at") val createdAt: String = ""
 ) {
+    private fun bookedOn() = runCatching { java.time.OffsetDateTime.parse(createdAt).atZoneSameInstant(java.time.ZoneId.of("Asia/Kolkata")).toLocalDate().toString() }.getOrDefault("")
+
     private fun shownStatus(): BookingStatus {
         val stored = runCatching { BookingStatus.valueOf(status) }.getOrDefault(BookingStatus.CONFIRMED)
         val ended = java.time.LocalDate.parse(day).atStartOfDay().plusHours((startHour + duration).toLong())
@@ -83,7 +87,7 @@ data class BookingRow(
     fun toBooking() = Booking(
         id, turfId, turfName, appDate(day), "${appTime(startHour)} - ${appTime(startHour + duration)}", duration, amount,
         shownStatus(),
-        customer, paymentMethod, paymentStatus, transactionId
+        customer, paymentMethod, paymentStatus, transactionId, userId, bookedOn()
     )
 }
 
@@ -168,3 +172,9 @@ data class OfferRow(val id: String, val code: String, val detail: String, val ac
 
 @Serializable
 data class ReviewRow(val id: String, @SerialName("turf_id") val turfId: String, val author: String, val stars: Int, val text: String, val published: Boolean = true)
+
+/** Money from bookings made on each of the last seven days, oldest first. Cancelled ones do not count. */
+fun lastSevenDays(bookings: List<Booking>, today: java.time.LocalDate): List<Int> = (6L downTo 0L).map { back ->
+    val day = today.minusDays(back).toString()
+    bookings.filter { it.status != BookingStatus.CANCELLED && it.bookedOn == day }.sumOf { it.amount }.toInt()
+}

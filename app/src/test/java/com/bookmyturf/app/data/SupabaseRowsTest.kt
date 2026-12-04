@@ -6,7 +6,7 @@ import org.junit.Test
 class SupabaseRowsTest {
     @Test fun profileRowMapsToUserProfile() {
         val row = ProfileRow(id = "u1", name = "A", phone = "9", email = "a@x.com", location = "V")
-        assertEquals(UserProfile("A", "9", "a@x.com", "V"), row.toProfile())
+        assertEquals(UserProfile("A", "9", "a@x.com", "V", "u1"), row.toProfile())
     }
 
     @Test fun turfRowMapsToTurf() {

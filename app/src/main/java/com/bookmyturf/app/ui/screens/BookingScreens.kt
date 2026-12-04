@@ -223,14 +223,12 @@ fun BookingSummaryScreen(vm: AppViewModel, nav: NavController) {
 fun PaymentScreen(vm: AppViewModel, nav: NavController) {
     val draft by vm.bookingDraft
     val state by vm.paymentState
-    val currentMode by vm.demoPaymentMode
     val errorMsg by vm.paymentErrorMessage
     val turf = draft.turf
 
     var paymentTab by remember { mutableStateOf("UPI_APPS") } // "UPI_APPS" or "QR_CODE"
     var selectedUpiApp by remember { mutableStateOf("Google Pay") }
     val upiApps = listOf("Google Pay", "PhonePe", "Paytm", "BHIM UPI", "CRED")
-    var showDevControls by remember { mutableStateOf(false) }
     BackHandler(enabled = state == PaymentState.PROCESSING) {}
 
     Scaffold(
@@ -409,45 +407,6 @@ fun PaymentScreen(vm: AppViewModel, nav: NavController) {
                         DemoQrCode(Modifier.size(200.dp))
                         Spacer(Modifier.height(4.dp))
                         Text("UPI ID: bookmyturf@demo", color = PulseLavender, style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-            }
-
-            // Developer Testing Simulation Options (subtle expandable card)
-            Surface(
-                color = Steel.copy(alpha = 0.35f),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Line),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Developer Simulation Mode", color = TextMuted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
-                        TextButton(
-                            onClick = { showDevControls = !showDevControls },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
-                            Text(if (showDevControls) "Hide" else "Configure", style = MaterialTheme.typography.labelSmall, color = PulseLavender)
-                        }
-                    }
-                    if (showDevControls) {
-                        Text("Choose simulated payment outcome for testing:", color = TextMuted, style = MaterialTheme.typography.bodySmall)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            DemoPaymentMode.entries.forEach { mode ->
-                                FilterChip(
-                                    selected = currentMode == mode,
-                                    onClick = { vm.setDemoPaymentMode(mode) },
-                                    label = { Text(mode.name, style = MaterialTheme.typography.labelSmall) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = if (mode == DemoPaymentMode.SUCCESS) PulsePurple else Danger.copy(alpha = 0.5f),
-                                        selectedLabelColor = Color.White
-                                    )
-                                )
-                            }
-                        }
                     }
                 }
             }

@@ -53,7 +53,10 @@ data class Booking(
     val customer: String = "Arjun Patel",
     val paymentMethod: String = "DEMO_UPI",
     val paymentStatus: String = "DEMO_PAID",
-    val transactionId: String = ""
+    val transactionId: String = "",
+    val userId: String = "",
+    /** Day the booking was made (India time), as yyyy-MM-dd. */
+    val bookedOn: String = ""
 ) : java.io.Serializable
 
 @Immutable
@@ -71,7 +74,8 @@ data class UserProfile(
     val name: String = "Arjun Patel",
     val phone: String = "+91 98765 43210",
     val email: String = "arjun.patel@example.com",
-    val location: String = "Vadodara, Gujarat"
+    val location: String = "Vadodara, Gujarat",
+    val id: String = ""
 ) : java.io.Serializable
 
 @Immutable

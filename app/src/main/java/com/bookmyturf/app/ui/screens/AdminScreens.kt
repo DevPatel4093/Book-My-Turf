@@ -86,7 +86,7 @@ fun AdminDashboardScreen(vm: AppViewModel, nav: NavController, onLogout: () -> U
     val operations by vm.operations.collectAsStateWithLifecycle()
     val revenue = bookings.filter { it.status != BookingStatus.CANCELLED }.sumOf { it.amount }
     val days = (6L downTo 0L).map { java.time.LocalDate.now().minusDays(it) }
-    val daily = days.map { day -> bookings.filter { it.status != BookingStatus.CANCELLED && runCatching { bookingDate(it.date) == day }.getOrDefault(false) }.sumOf { it.amount }.toInt() }
+    val daily = com.bookmyturf.app.data.lastSevenDays(bookings, java.time.LocalDate.now())
     AdminContent {
         item { Text("SAVED APP DATA", color = TextMuted, style = MaterialTheme.typography.labelMedium) }
         item {
@@ -172,7 +172,7 @@ fun AdminDashboardScreen(vm: AppViewModel, nav: NavController, onLogout: () -> U
     AdminContent {
         item { OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search name, email or phone") }) }
         items(operations.profiles.filter { (it.name + it.email + it.phone).contains(query, true) }, key = { it.email }) { user ->
-            val userBookings = bookings.filter { it.customer == user.name }
+            val userBookings = bookings.filter { it.userId == user.id }
             Surface(color = Charcoal, shape = RoundedCornerShape(8.dp), border = BorderStroke(1.dp, Line)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     Text(user.name, fontWeight = FontWeight.Bold); Text(user.email, color = TextMuted); Text(user.phone, color = TextMuted)
