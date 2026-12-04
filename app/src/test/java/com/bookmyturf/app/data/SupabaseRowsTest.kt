@@ -38,4 +38,9 @@ class SupabaseRowsTest {
             merged["t1|5 December 2026"]
         )
     }
+
+    @Test fun tournamentRowRoundTrips() {
+        val tournament = sampleTournaments().first()
+        assertEquals(tournament, TournamentRow.from(tournament).toTournament())
+    }
 }

@@ -21,10 +21,11 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import java.util.UUID
 
 /**
  * Supabase auth and data. Row-level security on the server decides what each account can see.
- * ponytail: venues, bookings, tournaments and admin are not moved yet; they stay empty or refuse writes.
+ * ponytail: no live sync; data reloads after each write and on app resume. Add Realtime if two phones must update instantly.
  */
 class SupabaseBookMyTurfRepository : BookMyTurfRepository {
     private val client = createSupabaseClient(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY) {
@@ -81,6 +82,7 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
 
     suspend fun signOut() {
         _operations.value = emptyOperations()
+        _tournaments.value = emptyList(); _registrations.value = emptyList()
         _turfs.value = emptyList(); _bookings.value = emptyList(); _notifications.value = emptyList()
         client.auth.signOut()
     }
@@ -107,6 +109,25 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
         loadBookings()
         loadSlots()
         loadNotifications()
+        loadAdminData()
+        // Tournaments have their own error flag in the UI.
+        runCatching { loadTournaments() }.also { _tournamentSyncUnavailable.value = it.isFailure }
+    }
+
+    private suspend fun loadTournaments() {
+        _tournaments.value = client.from("tournaments").select { order("event_date", Order.ASCENDING) }.decodeList<TournamentRow>().map { it.toTournament() }
+        _registrations.value = client.from("tournament_registrations").select().decodeList<RegistrationRow>().map { it.toRegistration() }
+    }
+
+    // Row-level security limits profiles to the signed-in user unless they are an admin.
+    private suspend fun loadAdminData() {
+        val offers = client.from("offers").select().decodeList<OfferRow>().map { VenueOffer(it.id, it.code, it.detail, it.active) }
+        val reviews = client.from("reviews").select().decodeList<ReviewRow>().map { VenueReview(it.id, it.turfId, it.author, it.stars, it.text, it.published) }
+        val profiles = client.from("profiles").select().decodeList<ProfileRow>()
+        _operations.value = _operations.value.copy(
+            offers = offers, reviews = reviews, profiles = profiles.map { it.toProfile() },
+            disabledEmails = profiles.filter { it.disabled }.map { it.email.lowercase() }.toSet()
+        )
     }
 
     private suspend fun loadBookings() {
@@ -161,13 +182,58 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
     }
 
     private fun userId() = client.auth.currentUserOrNull()?.id ?: error("Sign in first.")
-    private fun notMoved(): Nothing = error("This feature is still being moved to the new server.")
 
-    override suspend fun upsertTournament(tournament: Tournament) = notMoved()
-    override suspend fun registerTournament(tournament: Tournament, teamName: String, captainName: String, captainPhone: String, transactionId: String): TournamentRegistration = notMoved()
-    override suspend fun setTournamentActive(id: String, active: Boolean) = notMoved()
-    override suspend fun setTournamentRegistrationStatus(id: String, status: String) = notMoved()
-    override suspend fun updateOperations(change: (OperationsState) -> OperationsState) = notMoved()
+    /** Runs a write, then reloads so the screens show what the server stored. */
+    private suspend fun write(block: suspend () -> Unit) {
+        server { block() }
+        loadData()
+    }
+
+    override suspend fun upsertTournament(tournament: Tournament) {
+        validateTournament(tournament)
+        val row = TournamentRow.from(tournament.copy(id = tournament.id.ifBlank { UUID.randomUUID().toString() }))
+        write { client.from("tournaments").upsert(row) }
+    }
+
+    override suspend fun registerTournament(tournament: Tournament, teamName: String, captainName: String, captainPhone: String, transactionId: String): TournamentRegistration {
+        val saved = server {
+            client.postgrest.rpc("register_tournament", buildJsonObject {
+                put("p_tournament_id", tournament.id)
+                put("p_team", teamName)
+                put("p_captain", captainName)
+                put("p_phone", captainPhone)
+                put("p_transaction_id", transactionId)
+            }).decodeAs<RegistrationRow>()
+        }.toRegistration()
+        runCatching { loadData() }
+        return saved
+    }
+
+    override suspend fun setTournamentActive(id: String, active: Boolean) = write {
+        client.from("tournaments").update({ set("active", active) }) { filter { eq("id", id) } }
+    }
+
+    override suspend fun setTournamentRegistrationStatus(id: String, status: String) = write {
+        client.postgrest.rpc("set_registration_status", buildJsonObject { put("p_id", id); put("p_status", status) })
+    }
+
+    override suspend fun updateOperations(change: (OperationsState) -> OperationsState) = write {
+        val before = _operations.value
+        val after = change(before)
+        after.offers.filter { it !in before.offers }.forEach { client.from("offers").upsert(OfferRow(it.id, it.code, it.detail, it.active)) }
+        after.reviews.filter { it !in before.reviews }.forEach { client.from("reviews").upsert(ReviewRow(it.id, it.turfId, it.author, it.stars, it.text, it.published)) }
+        if (after.settings != before.settings) client.from("settings").update({ set("accept_bookings", after.settings["acceptBookings"] != false) }) { filter { eq("id", true) } }
+        (after.disabledEmails + before.disabledEmails).filter { (it in after.disabledEmails) != (it in before.disabledEmails) }.forEach { email ->
+            client.postgrest.rpc("set_user_disabled", buildJsonObject { put("p_email", email); put("p_disabled", email in after.disabledEmails) })
+        }
+        after.slotOverrides.filter { (key, value) -> before.slotOverrides[key] != value }.forEach { (key, slots) ->
+            val turfId = key.substringBefore('|')
+            val day = bookingDate(key.substringAfter('|')).toString()
+            val rows = slots.filter { it.state != SlotState.BOOKED }.map { SlotRow(turfId, day, bookingStart(it.time).hour, it.price, it.state.name) }
+            if (rows.isNotEmpty()) client.from("slot_overrides").upsert(rows)
+        }
+    }
+
     override suspend fun markNotificationsRead() {
         val uid = userId()
         client.from("notifications").update({ set("unread", false) }) { filter { eq("user_id", uid); eq("unread", true) } }
@@ -200,9 +266,15 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
         server { client.postgrest.rpc("cancel_booking", buildJsonObject { put("p_booking_id", bookingId) }) }
         loadData()
     }
-    override suspend fun setTurfActive(turfId: String, active: Boolean) = notMoved()
-    override suspend fun deleteTurf(turfId: String) = notMoved()
-    override suspend fun upsertTurf(turf: Turf) = notMoved()
+    override suspend fun setTurfActive(turfId: String, active: Boolean) = write {
+        client.from("turfs").update({ set("active", active) }) { filter { eq("id", turfId) } }
+    }
+
+    override suspend fun deleteTurf(turfId: String) = write {
+        client.from("turfs").delete { filter { eq("id", turfId) } }
+    }
+
+    override suspend fun upsertTurf(turf: Turf) = write { client.from("turfs").upsert(TurfRow.from(turf)) }
 
     companion object {
         fun emptyOperations() = OperationsState(offers = emptyList(), reviews = emptyList(), profiles = emptyList(), settings = mapOf("acceptBookings" to true))

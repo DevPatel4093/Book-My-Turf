@@ -109,3 +109,55 @@ data class NotificationRow(
 ) {
     fun toNotification() = AppNotification(id, title, message, createdAt.take(10), unread, type)
 }
+
+@Serializable
+data class TournamentRow(
+    val id: String,
+    val name: String,
+    val sport: String,
+    val city: String,
+    val venue: String,
+    @SerialName("event_date") val date: String,
+    @SerialName("registration_deadline") val registrationDeadline: String,
+    @SerialName("team_size") val teamSize: Int,
+    @SerialName("max_teams") val maxTeams: Int,
+    @SerialName("entry_fee") val entryFee: Int,
+    @SerialName("prize_pool") val prizePool: Int,
+    val description: String = "",
+    val rules: String = "",
+    val active: Boolean = true,
+    @SerialName("image_urls") val imageUrls: List<String> = emptyList()
+) {
+    fun toTournament() = Tournament(id, name, runCatching { Sport.valueOf(sport) }.getOrDefault(Sport.FOOTBALL), city, venue, date,
+        registrationDeadline, teamSize, maxTeams, entryFee, prizePool, description, rules, active, imageUrls)
+
+    companion object {
+        fun from(t: Tournament) = TournamentRow(t.id, t.name.trim(), t.sport.name, t.city.trim(), t.venue.trim(), t.date, t.registrationDeadline,
+            t.teamSize, t.maxTeams, t.entryFee, t.prizePool, t.description.trim(), t.rules.trim(), t.active, t.imageUrls)
+    }
+}
+
+@Serializable
+data class RegistrationRow(
+    val id: String,
+    @SerialName("user_id") val userId: String,
+    @SerialName("tournament_id") val tournamentId: String,
+    @SerialName("tournament_name") val tournamentName: String,
+    val sport: String,
+    @SerialName("team_name") val teamName: String,
+    @SerialName("captain_name") val captainName: String,
+    @SerialName("captain_phone") val captainPhone: String,
+    val amount: Int,
+    @SerialName("transaction_id") val transactionId: String,
+    @SerialName("payment_status") val paymentStatus: String = "DEMO_PAID",
+    val status: String = "CONFIRMED"
+) {
+    fun toRegistration() = TournamentRegistration(id, tournamentId, tournamentName, runCatching { Sport.valueOf(sport) }.getOrDefault(Sport.FOOTBALL),
+        teamName, captainName, captainPhone, amount, transactionId, paymentStatus, status, userId)
+}
+
+@Serializable
+data class OfferRow(val id: String, val code: String, val detail: String, val active: Boolean = true)
+
+@Serializable
+data class ReviewRow(val id: String, @SerialName("turf_id") val turfId: String, val author: String, val stars: Int, val text: String, val published: Boolean = true)
