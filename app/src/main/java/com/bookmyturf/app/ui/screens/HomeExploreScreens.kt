@@ -342,7 +342,7 @@ fun NavController.openTab(route: String) {
 fun UserTopBar(title: String? = null, nav: NavController, showBack: Boolean = false, animateBrand: Boolean = true, showFavorites: Boolean = true) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         if (showBack) IconButton(onClick = { nav.popBackStack() }, modifier = Modifier.background(Steel, CircleShape)) { Icon(Icons.Default.ChevronLeft, "Back") }
-        Text(title ?: "book my turf", Modifier.weight(1f).padding(start = if (showBack) 12.dp else 0.dp), fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+        Text(title ?: "Book My Turf", Modifier.weight(1f).padding(start = if (showBack) 12.dp else 0.dp), fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
         // Hidden on the saved turfs page itself.
         if (showFavorites) IconButton(onClick = { nav.navigate(Routes.FAVORITES) { launchSingleTop = true } }) { Icon(Icons.Outlined.FavoriteBorder, "Saved turfs", tint = PulseLavender) }
     }
@@ -727,7 +727,7 @@ fun UserHomeScreen(vm: AppViewModel, nav: NavController) {
             item(key = "header") {
                 Column {
                     DistrictHomeTopBar(locationLabel, notifications.count { it.unread }, nav) { showLocationPicker = true }
-                    Text("book my turf", Modifier.fillMaxWidth(), color = Color.White, textAlign = TextAlign.Center, fontFamily = AppFont, fontSize = 22.sp)
+                    Text("Book My Turf", Modifier.fillMaxWidth(), color = Color.White, textAlign = TextAlign.Center, fontFamily = AppFont, fontSize = 22.sp)
                 }
             }
             item(key = "search") {

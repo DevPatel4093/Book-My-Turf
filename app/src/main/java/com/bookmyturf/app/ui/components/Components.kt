@@ -52,7 +52,7 @@ private val turfHorizontalOverlay = Brush.horizontalGradient(
 fun BrandMark(modifier: Modifier = Modifier, compact: Boolean = false, animatedCrest: Boolean = true) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            "book my turf",
+            "Book My Turf",
             color = WarmWhite,
             fontFamily = AppFont,
             fontSize = if (compact) 27.sp else 40.sp,
