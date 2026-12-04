@@ -49,7 +49,7 @@ fun SplashScreen(sessionReady: Boolean, onDone: () -> Unit) {
     val scale by animateFloatAsState(if (shown) 1f else .86f, tween(380, easing = FastOutSlowInEasing), label = "splash")
     val alpha by animateFloatAsState(if (shown) 1f else 0f, tween(300), label = "splashAlpha")
     LaunchedEffect(Unit) { shown = true }
-    LaunchedEffect(sessionReady) { if (sessionReady) { delay(1_200); onDone() } }
+    LaunchedEffect(sessionReady) { if (sessionReady) { delay(300); onDone() } }
     Box(
         Modifier.fillMaxSize().background(
             Brush.verticalGradient(listOf(Color(0xFF4920C8), PulsePurpleDark))

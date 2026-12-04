@@ -76,7 +76,7 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
     suspend fun restoreSession(): CloudSession? {
         client.auth.awaitInitialization()
         if (client.auth.currentUserOrNull() == null) return null
-        return openSession()
+        return openSession(loadLists = false)
     }
 
     suspend fun register(profile: UserProfile, password: String): CloudSession {
@@ -191,14 +191,14 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
             .map { it.toTurf(it.id in favorites) }
     }
 
-    private suspend fun openSession(): CloudSession {
+    private suspend fun openSession(loadLists: Boolean = true): CloudSession {
         val row = loadProfile()
         if (row.disabled) {
             signOut()
             error("This account has been disabled. Contact the administrator.")
         }
         // A load failure must not undo a successful sign-in.
-        runCatching { loadData() }.onFailure { _errors.tryEmit("Could not load data. Check your connection.") }
+        if (loadLists) runCatching { loadData() }.onFailure { _errors.tryEmit("Could not load data. Check your connection.") }
         return CloudSession(row.toProfile(), row.isAdmin)
     }
 

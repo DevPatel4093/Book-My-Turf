@@ -78,6 +78,8 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
                 .onSuccess { session -> session?.let(::acceptSession) }
                 .onFailure { showMessage(it.message ?: "Could not restore your session.") }
             sessionReady.value = true
+            if (authRole.value != null) runCatching { (repository as? SupabaseBookMyTurfRepository)?.refresh() }
+                .onFailure { showMessage("Could not load data. Check your connection.") }
         }
     }
     private fun acceptSession(session: CloudSession) {

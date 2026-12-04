@@ -695,10 +695,23 @@ fun UserHomeScreen(vm: AppViewModel, nav: NavController) {
         if (hasLocationPermission(context)) detectUserPlace(context)?.let(::applyPlace)
         else if (!requestedLocation) { requestedLocation = true; locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
     }
-    LaunchedEffect(turfs) {
-        turfs.map { it.city }.filter { it.isNotBlank() }.distinct().forEach { city ->
-            if (turfPlaces[city.lowercase()] == null) geocodeCity(context, city)?.let { turfPlaces[city.lowercase()] = it }
+    // Looking up 70+ cities one by one redrew Home each time, so positions are saved and applied together.
+    LaunchedEffect(turfs.map { it.city }.toSet()) {
+        val found = mutableMapOf<String, UserPlace>()
+        val missing = turfs.map { it.city }.filter { it.isNotBlank() }.distinct().filter { city ->
+            val saved = locationPrefs.getString("geo:${city.lowercase()}", null)?.split(',')
+            if (saved != null) found[city.lowercase()] = UserPlace(city, saved[0].toDouble(), saved[1].toDouble())
+            saved == null
         }
+        turfPlaces.putAll(found)
+        found.clear()
+        missing.forEach { city ->
+            geocodeCity(context, city)?.let {
+                found[city.lowercase()] = it
+                locationPrefs.edit().putString("geo:${city.lowercase()}", "${it.latitude},${it.longitude}").apply()
+            }
+        }
+        turfPlaces.putAll(found)
     }
     var showSearch by rememberSaveable { mutableStateOf(false) }
     var showOffer by rememberSaveable { mutableStateOf(true) }
@@ -801,7 +814,9 @@ fun UserHomeScreen(vm: AppViewModel, nav: NavController) {
                     Text("${filteredTurfs.size} places • Nearest first", color = TextMuted, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            if (filteredTurfs.isEmpty()) {
+            if (turfs.isEmpty()) {
+                item(key = "loading") { Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { androidx.compose.material3.CircularProgressIndicator(color = PulseLavender) } }
+            } else if (filteredTurfs.isEmpty()) {
                 item(key = "empty") {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Default.SearchOff, null, Modifier.size(42.dp), tint = PulseLavender)
