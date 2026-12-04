@@ -1,5 +1,26 @@
 package com.bookmyturf.app
 
+import com.bookmyturf.app.ui.theme.TextPrimary
+import com.bookmyturf.app.ui.theme.PulsePurpleDark
+import com.bookmyturf.app.ui.theme.PulsePurple
+import com.bookmyturf.app.ui.theme.PulseLavender
+import com.bookmyturf.app.ui.theme.Steel
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.Icons
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -88,7 +109,7 @@ fun BookMyTurfRoot() {
     LaunchedEffect(message) {
         if (message != null) { snackbar.showSnackbar(message!!); vm.clearSnackbar() }
     }
-    Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { _ ->
+    Scaffold(snackbarHost = { SnackbarHost(snackbar) { AppMessage(it.visuals.message) } }) { _ ->
         Box(
             Modifier
                 .fillMaxSize()
@@ -171,6 +192,26 @@ fun BookMyTurfRoot() {
                     scrollState = bottomBarScrollState
                 )
             }
+        }
+    }
+}
+
+/** The short message shown after an action, in the app's own colours. Sits above the bottom bar. */
+@Composable
+private fun AppMessage(text: String) {
+    Surface(
+        modifier = Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 92.dp).fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = Steel,
+        border = BorderStroke(1.dp, PulseLavender.copy(alpha = .35f)),
+        shadowElevation = 10.dp
+    ) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(34.dp).background(Brush.linearGradient(listOf(PulsePurple, PulsePurpleDark)), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.Notifications, null, Modifier.size(18.dp), tint = Color.White)
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(text, color = TextPrimary, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
