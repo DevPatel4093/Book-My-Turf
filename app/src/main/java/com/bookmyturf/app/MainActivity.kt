@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
@@ -67,6 +68,7 @@ fun BookMyTurfRoot() {
     val app = context.applicationContext as BookMyTurfApplication
     val factory = remember(app) { AppViewModelFactory(app.repository) }
     val vm: AppViewModel = viewModel(factory = factory)
+    LifecycleResumeEffect(vm) { vm.refresh(); onPauseOrDispose { } }
     val nav = rememberNavController()
     val currentRoute = nav.currentBackStackEntryAsState().value?.destination?.route
     val snackbar = remember { SnackbarHostState() }

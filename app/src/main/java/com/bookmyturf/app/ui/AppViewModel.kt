@@ -238,6 +238,10 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
         runCatching { action() }.onSuccess { message?.let(::showMessage); onSaved() }
             .onFailure { showMessage(it.message ?: "Could not save changes. Please try again.") }
     }
+    fun refresh() = viewModelScope.launch {
+        // Silent on failure: this runs on every resume and the next action reports real errors.
+        runCatching { (repository as? SupabaseBookMyTurfRepository)?.refresh() }
+    }
     fun toggleFavorite(id: String) = write { repository.toggleFavorite(id) }
     fun cancelBooking(id: String) = write("Booking cancelled.") { repository.cancelBooking(id) }
     fun setTurfActive(id: String, active: Boolean) = write { requireAdmin(); repository.setTurfActive(id, active) }
