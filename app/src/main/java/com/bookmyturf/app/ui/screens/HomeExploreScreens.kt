@@ -340,11 +340,12 @@ fun UserBottomBar(
 }
 
 @Composable
-fun UserTopBar(title: String? = null, nav: NavController, showBack: Boolean = false, animateBrand: Boolean = true) {
+fun UserTopBar(title: String? = null, nav: NavController, showBack: Boolean = false, animateBrand: Boolean = true, showFavorites: Boolean = true) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         if (showBack) IconButton(onClick = { nav.popBackStack() }, modifier = Modifier.background(Steel, CircleShape)) { Icon(Icons.Default.ChevronLeft, "Back") }
         Text(title ?: "book my turf", Modifier.weight(1f).padding(start = if (showBack) 12.dp else 0.dp), fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
-        IconButton(onClick = { nav.navigate(Routes.FAVORITES) }) { Icon(Icons.Outlined.FavoriteBorder, "Saved turfs", tint = PulseLavender) }
+        // Hidden on the saved turfs page itself.
+        if (showFavorites) IconButton(onClick = { nav.navigate(Routes.FAVORITES) { launchSingleTop = true } }) { Icon(Icons.Outlined.FavoriteBorder, "Saved turfs", tint = PulseLavender) }
     }
 }
 
@@ -565,7 +566,7 @@ private fun DistrictHomeTopBar(location: String, unread: Int, nav: NavController
                 }
             }
             BadgedBox(badge = { if (unread > 0) Badge(containerColor = PulsePurple, contentColor = Color.White) { Text(unread.toString()) } }) {
-                IconButton(onClick = { nav.navigate(Routes.NOTIFICATIONS) }) { Icon(Icons.Outlined.Notifications, "Notifications", tint = Color.White) }
+                IconButton(onClick = { nav.navigate(Routes.NOTIFICATIONS) { launchSingleTop = true } }) { Icon(Icons.Outlined.Notifications, "Notifications", tint = Color.White) }
             }
             IconButton(onClick = { nav.navigate(Routes.PROFILE) }) {
                 Icon(Icons.Outlined.AccountCircle, "Profile", modifier = Modifier.size(31.dp), tint = Color.White)

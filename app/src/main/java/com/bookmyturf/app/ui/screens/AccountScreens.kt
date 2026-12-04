@@ -119,7 +119,7 @@ fun MyBookingsScreen(vm: AppViewModel, nav: NavController) {
 @Composable
 fun FavoritesScreen(vm: AppViewModel, nav: NavController) {
     val turfs by vm.turfs.collectAsStateWithLifecycle(); val favorites = remember(turfs) { turfs.filter { it.isFavorite && it.active } }
-    Scaffold(topBar = { UserTopBar("My turfs", nav, true) }, containerColor = Ink) { padding ->
+    Scaffold(topBar = { UserTopBar("My turfs", nav, true, showFavorites = false) }, containerColor = Ink) { padding ->
         if (favorites.isEmpty()) Column(Modifier.fillMaxSize().padding(padding).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { Icon(Icons.Outlined.FavoriteBorder, null, Modifier.size(60.dp), tint = TextMuted); Text("NO FAVORITES", style = MaterialTheme.typography.headlineMedium); Text("Tap the heart on a turf to keep it here.", color = TextMuted, textAlign = TextAlign.Center) }
         else LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { item { Text("YOUR GO-TO ARENAS", color = TextMuted, style = MaterialTheme.typography.labelMedium) }; items(favorites, key = { it.id }) { turf -> ExploreTurfCard(turf, false, { nav.navigate(Routes.turf(turf.id)) }, { vm.toggleFavorite(turf.id) }) } }
     }
@@ -159,12 +159,12 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, onLogout: () -> Unit) {
         item { Text("Your activity", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium) }
         item { ProfileGroup(listOf(
             ProfileItem("My bookings", Icons.Outlined.ConfirmationNumber) { nav.navigate(Routes.BOOKINGS) },
-            ProfileItem("Saved turfs", Icons.Outlined.FavoriteBorder) { nav.navigate(Routes.FAVORITES) },
+            ProfileItem("Saved turfs", Icons.Outlined.FavoriteBorder) { nav.navigate(Routes.FAVORITES) { launchSingleTop = true } },
             ProfileItem("Payment history", Icons.Outlined.ReceiptLong) { vm.showMessage("Demo payment history is available in bookings.") }
         )) }
         item { Text("Support & preferences", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium) }
         item { ProfileGroup(listOf(
-            ProfileItem("Notifications", Icons.Outlined.Notifications) { nav.navigate(Routes.NOTIFICATIONS) },
+            ProfileItem("Notifications", Icons.Outlined.Notifications) { nav.navigate(Routes.NOTIFICATIONS) { launchSingleTop = true } },
             ProfileItem("Help & support", Icons.Outlined.HelpOutline) { vm.showMessage("Support chat is simulated in this demo.") },
             ProfileItem("Terms & conditions", Icons.Outlined.Description) { vm.showMessage("Terms & conditions are not available in this demo.") },
             ProfileItem("Privacy policy", Icons.Outlined.Shield) { vm.showMessage("Privacy policy is not available in this demo.") }

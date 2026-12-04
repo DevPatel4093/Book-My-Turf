@@ -108,7 +108,7 @@ fun ExploreScreen(vm: AppViewModel, nav: NavController) {
                     Text("Find your next game", fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
                     Text("Great spaces. Better games.", Modifier.padding(top = 5.dp), color = TextMuted, style = MaterialTheme.typography.bodyMedium)
                 }
-                IconButton(onClick = { nav.navigate(Routes.FAVORITES) }, modifier = Modifier.background(Steel, CircleShape)) {
+                IconButton(onClick = { nav.navigate(Routes.FAVORITES) { launchSingleTop = true } }, modifier = Modifier.background(Steel, CircleShape)) {
                     Icon(Icons.Outlined.FavoriteBorder, "Saved turfs", tint = PulseLavender)
                 }
             }
