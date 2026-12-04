@@ -68,6 +68,7 @@ object Routes {
     const val CONFIRMATION = "confirmation"
     const val BOOKINGS = "bookings"
     const val FAVORITES = "favorites"
+    const val PAYMENTS = "payments"
     const val NOTIFICATIONS = "notifications"
     const val PROFILE = "profile"
     const val ADMIN = "admin"
@@ -180,6 +181,7 @@ fun BookMyTurfRoot() {
             composable(Routes.CONFIRMATION) { ConfirmationScreen(vm, nav) }
             composable(Routes.BOOKINGS) { MyBookingsScreen(vm, nav) }
             composable(Routes.FAVORITES) { FavoritesScreen(vm, nav) }
+            composable(Routes.PAYMENTS) { PaymentHistoryScreen(vm, nav) }
             composable(Routes.NOTIFICATIONS) { NotificationsScreen(vm, nav) }
             composable(Routes.PROFILE) { ProfileScreen(vm, nav, onLogout = { vm.logout(); nav.navigate(Routes.LOGIN) { popUpTo(0) } }) }
             composable(Routes.ADMIN) { com.bookmyturf.app.ui.theme.AdminAppearance { AdminDashboardScreen(vm, nav, onLogout = { vm.logout(); nav.navigate(Routes.LOGIN) { popUpTo(0) } }) } }

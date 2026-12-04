@@ -126,6 +126,49 @@ fun FavoritesScreen(vm: AppViewModel, nav: NavController) {
 }
 
 @Composable
+fun PaymentHistoryScreen(vm: AppViewModel, nav: NavController) {
+    val bookings by vm.bookings.collectAsStateWithLifecycle()
+    val registrations by vm.tournamentRegistrations.collectAsStateWithLifecycle()
+    val tournaments by vm.tournaments.collectAsStateWithLifecycle()
+    val items = remember(bookings, registrations, tournaments) { paymentHistory(bookings, registrations, tournaments) }
+    Scaffold(topBar = { UserTopBar("Payment history", nav, true, showFavorites = false) }, containerColor = Ink) { padding ->
+        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item {
+                Surface(Modifier.fillMaxWidth(), color = Charcoal, shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, Line)) {
+                    Column(Modifier.padding(20.dp)) {
+                        Text("Total paid", color = TextMuted, style = MaterialTheme.typography.bodySmall)
+                        Text(formatInr(totalPaid(items)), color = PulseLavender, style = MaterialTheme.typography.headlineMedium)
+                        Text("Demo payments. No real money was charged.", color = TextMuted, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            if (items.isEmpty()) item { Text("No payments yet.", color = TextMuted) }
+            listOf(false to "TURF BOOKINGS", true to "TOURNAMENT ENTRIES").forEach { (tournament, heading) ->
+                val group = items.filter { it.isTournament == tournament }
+                if (group.isNotEmpty()) item { Text(heading, color = TextMuted, style = MaterialTheme.typography.labelMedium) }
+                items(group) { PaymentRow(it) }
+            }
+        }
+    }
+}
+
+@Composable private fun PaymentRow(entry: PaymentEntry) {
+    Surface(Modifier.fillMaxWidth(), color = Charcoal, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, Line)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row {
+                Text(entry.title, Modifier.weight(1f).padding(end = 8.dp), style = MaterialTheme.typography.titleMedium)
+                Text(formatInr(entry.amount), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(entry.detail, color = TextMuted, style = MaterialTheme.typography.bodySmall)
+            Row {
+                Text(entry.transactionId, Modifier.weight(1f), color = TextMuted, style = MaterialTheme.typography.bodySmall)
+                Text(if (entry.cancelled) "Cancelled" else "Paid", color = if (entry.cancelled) Danger else PulseLavender, style = MaterialTheme.typography.labelMedium)
+            }
+        }
+    }
+}
+
+@Composable
 fun NotificationsScreen(vm: AppViewModel, nav: NavController) {
     val notifications by vm.notifications.collectAsStateWithLifecycle()
     Scaffold(topBar = { UserTopBar("Notifications", nav, true) }, containerColor = Ink) { padding -> LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -160,7 +203,7 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, onLogout: () -> Unit) {
         item { ProfileGroup(listOf(
             ProfileItem("My bookings", Icons.Outlined.ConfirmationNumber) { nav.openTab(Routes.BOOKINGS) },
             ProfileItem("Saved turfs", Icons.Outlined.FavoriteBorder) { nav.navigate(Routes.FAVORITES) { launchSingleTop = true } },
-            ProfileItem("Payment history", Icons.Outlined.ReceiptLong) { vm.showMessage("Demo payment history is available in bookings.") }
+            ProfileItem("Payment history", Icons.Outlined.ReceiptLong) { nav.navigate(Routes.PAYMENTS) { launchSingleTop = true } }
         )) }
         item { Text("Support & preferences", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium) }
         item { ProfileGroup(listOf(
