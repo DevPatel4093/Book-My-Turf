@@ -36,7 +36,7 @@ import com.bookmyturf.app.ui.theme.*
 @Composable
 fun MyBookingsScreen(vm: AppViewModel, nav: NavController) {
     val bookings by vm.bookings.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var tab by vm.bookingsTab
     val statuses = listOf(BookingStatus.CONFIRMED, BookingStatus.COMPLETED, BookingStatus.CANCELLED)
     val labels = listOf("Upcoming", "Completed", "Cancelled")
     val filtered = bookings.filter { it.status == statuses[tab] }
@@ -195,13 +195,13 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, onLogout: () -> Unit) {
         item { AccountHeading("Your profile", "A little about you. Everything for your game.") }
         item { PlayerProfileHeader(p) { editing = true } }
         item { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ProfileStat(bookings.count { it.status == BookingStatus.CONFIRMED }.toString(), "Upcoming", Modifier.weight(1f))
-            ProfileStat(bookings.count { it.status == BookingStatus.COMPLETED }.toString(), "Played", Modifier.weight(1f))
-            ProfileStat(turfs.count { it.isFavorite }.toString(), "Saved turfs", Modifier.weight(1f))
+            ProfileStat(bookings.count { it.status == BookingStatus.CONFIRMED }.toString(), "Upcoming", Modifier.weight(1f)) { vm.bookingsTab.value = 0; nav.openTab(Routes.BOOKINGS) }
+            ProfileStat(bookings.count { it.status == BookingStatus.COMPLETED }.toString(), "Played", Modifier.weight(1f)) { vm.bookingsTab.value = 1; nav.openTab(Routes.BOOKINGS) }
+            ProfileStat(turfs.count { it.isFavorite }.toString(), "Saved turfs", Modifier.weight(1f)) { nav.navigate(Routes.FAVORITES) { launchSingleTop = true } }
         } }
         item { Text("Your activity", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium) }
         item { ProfileGroup(listOf(
-            ProfileItem("My bookings", Icons.Outlined.ConfirmationNumber) { nav.openTab(Routes.BOOKINGS) },
+            ProfileItem("My bookings", Icons.Outlined.ConfirmationNumber) { vm.bookingsTab.value = 0; nav.openTab(Routes.BOOKINGS) },
             ProfileItem("Saved turfs", Icons.Outlined.FavoriteBorder) { nav.navigate(Routes.FAVORITES) { launchSingleTop = true } },
             ProfileItem("Payment history", Icons.Outlined.ReceiptLong) { nav.navigate(Routes.PAYMENTS) { launchSingleTop = true } }
         )) }
@@ -264,8 +264,8 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, onLogout: () -> Unit) {
     )
 }
 
-@Composable private fun ProfileStat(value: String, label: String, modifier: Modifier = Modifier) {
-    Surface(modifier, color = Charcoal, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, Line)) {
+@Composable private fun ProfileStat(value: String, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(onClick = onClick, modifier = modifier, color = Charcoal, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, Line)) {
         Column(Modifier.padding(vertical = 18.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(value, fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall, color = PulseLavender)
             Text(label, color = TextMuted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)

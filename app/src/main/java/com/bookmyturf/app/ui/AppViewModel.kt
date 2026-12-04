@@ -45,6 +45,8 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
     val tournamentRegistrations: StateFlow<List<TournamentRegistration>> = repository.tournamentRegistrations.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val tournamentSyncUnavailable: StateFlow<Boolean> = repository.tournamentSyncUnavailable.stateIn(viewModelScope, SharingStarted.Eagerly, false)
     var exploreContent = androidx.compose.runtime.mutableStateOf("All")
+    /** 0 upcoming, 1 completed, 2 cancelled. */
+    var bookingsTab = androidx.compose.runtime.mutableStateOf(0)
     var tournamentPaymentBusy = androidx.compose.runtime.mutableStateOf(false)
         private set
 
