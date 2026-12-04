@@ -1,6 +1,13 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
+}
+
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
 android {
@@ -15,6 +22,9 @@ android {
         versionName = "1.0.13-demo"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+        listOf("SUPABASE_URL", "SUPABASE_ANON_KEY", "GOOGLE_WEB_CLIENT_ID").forEach {
+            buildConfigField("String", it, "\"${localProps.getProperty(it, "")}\"")
+        }
     }
 
     buildTypes {
@@ -87,6 +97,10 @@ dependencies {
     implementation("androidx.annotation:annotation:1.9.1")
     implementation("androidx.concurrent:concurrent-futures:1.2.0")
     implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation(platform("io.github.jan-tennert.supabase:bom:3.2.6"))
+    implementation("io.github.jan-tennert.supabase:auth-kt")
+    implementation("io.github.jan-tennert.supabase:postgrest-kt")
+    implementation("io.ktor:ktor-client-android:3.3.1")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.7.2")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")

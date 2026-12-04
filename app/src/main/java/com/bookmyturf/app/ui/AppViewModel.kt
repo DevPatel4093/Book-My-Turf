@@ -37,7 +37,7 @@ enum class PaymentState { IDLE, PROCESSING, SUCCESS, FAILED }
 class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
     val turfs: StateFlow<List<Turf>> = repository.turfs.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val bookings: StateFlow<List<Booking>> = repository.bookings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val operations = repository.operations.stateIn(viewModelScope, SharingStarted.Eagerly, FirebaseBookMyTurfRepository.emptyOperations())
+    val operations = repository.operations.stateIn(viewModelScope, SharingStarted.Eagerly, SupabaseBookMyTurfRepository.emptyOperations())
     val notifications: StateFlow<List<AppNotification>> = repository.notifications.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val tournaments: StateFlow<List<Tournament>> = repository.tournaments.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val tournamentRegistrations: StateFlow<List<TournamentRegistration>> = repository.tournamentRegistrations.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -64,11 +64,11 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
     var sessionReady = androidx.compose.runtime.mutableStateOf(false)
         private set
     init {
-        if (repository is FirebaseBookMyTurfRepository) viewModelScope.launch {
+        if (repository is SupabaseBookMyTurfRepository) viewModelScope.launch {
             repository.errors.collect { showMessage(it) }
         }
         viewModelScope.launch {
-            runCatching { (repository as? FirebaseBookMyTurfRepository)?.restoreSession() }
+            runCatching { (repository as? SupabaseBookMyTurfRepository)?.restoreSession() }
                 .onSuccess { session -> session?.let(::acceptSession) }
                 .onFailure { showMessage(it.message ?: "Could not restore your session.") }
             sessionReady.value = true
@@ -83,7 +83,7 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
         authBusy.value = true
         viewModelScope.launch {
             runCatching {
-                val cloud = repository as? FirebaseBookMyTurfRepository ?: error("Cloud sign-in is not configured.")
+                val cloud = repository as? SupabaseBookMyTurfRepository ?: error("Cloud sign-in is not configured.")
                 cloud.signIn(identifier, password)
             }.onSuccess { acceptSession(it); onComplete(null) }
                 .onFailure { onComplete(it.message ?: "Sign-in failed.") }
@@ -95,7 +95,7 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
         if (authBusy.value) return
         authBusy.value = true
         viewModelScope.launch {
-            runCatching { (repository as FirebaseBookMyTurfRepository).signInWithGoogle(idToken) }
+            runCatching { (repository as SupabaseBookMyTurfRepository).signInWithGoogle(idToken) }
                 .onSuccess { acceptSession(it); onComplete(null) }
                 .onFailure { onComplete(it.message ?: "Google sign-in failed.") }
             authBusy.value = false
@@ -104,7 +104,7 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
     fun resetPassword(email: String, onComplete: (String?) -> Unit) = viewModelScope.launch {
         runCatching {
             require(android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) { "Enter your email address first." }
-            (repository as FirebaseBookMyTurfRepository).resetPassword(email)
+            (repository as SupabaseBookMyTurfRepository).resetPassword(email)
         }.onSuccess { onComplete(null); showMessage("Password reset email requested. Check your inbox.") }
             .onFailure { onComplete(it.message ?: "Could not request a reset email.") }
     }
@@ -227,7 +227,7 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
         if (authBusy.value) return
         authBusy.value = true
         viewModelScope.launch {
-            runCatching { (repository as FirebaseBookMyTurfRepository).register(UserProfile(name.trim(), phone.trim(), email.trim(), ""), password) }
+            runCatching { (repository as SupabaseBookMyTurfRepository).register(UserProfile(name.trim(), phone.trim(), email.trim(), ""), password) }
                 .onSuccess { acceptSession(it); onComplete(null) }
                 .onFailure { onComplete(it.message ?: "Account creation failed.") }
             authBusy.value = false
@@ -279,10 +279,10 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
     }
     fun markNotificationsRead() = write { repository.markNotificationsRead() }
     fun saveProfile(value: UserProfile) = write("Profile saved.") {
-        (repository as FirebaseBookMyTurfRepository).saveProfile(value)
+        (repository as SupabaseBookMyTurfRepository).saveProfile(value)
         profile.value = value
     }
-    fun logout() { (repository as? FirebaseBookMyTurfRepository)?.signOut(); authRole.value = null; profile.value = UserProfile("", "", "", ""); bookingDraft.value = BookingDraft(); lastBooking.value = null }
+    fun logout() { viewModelScope.launch { runCatching { (repository as? SupabaseBookMyTurfRepository)?.signOut() } }; authRole.value = null; profile.value = UserProfile("", "", "", ""); bookingDraft.value = BookingDraft(); lastBooking.value = null }
     fun showMessage(message: String) { snackbar.value = message }
     fun clearSnackbar() { snackbar.value = null }
 }

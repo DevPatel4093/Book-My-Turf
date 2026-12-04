@@ -3,12 +3,12 @@ package com.bookmyturf.app
 import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
-import com.bookmyturf.app.data.FirebaseBookMyTurfRepository
+import com.bookmyturf.app.data.SupabaseBookMyTurfRepository
 import com.bookmyturf.app.ui.components.DataUriFetcher
 import okhttp3.OkHttpClient
 
 class BookMyTurfApplication : Application(), ImageLoaderFactory {
-    val repository by lazy { FirebaseBookMyTurfRepository() }
+    val repository by lazy { SupabaseBookMyTurfRepository() }
 
     override fun newImageLoader(): ImageLoader {
         val okHttpClient = OkHttpClient.Builder()

@@ -164,7 +164,7 @@ fun LoginScreen(vm: AppViewModel, onUser: () -> Unit, onAdmin: () -> Unit) {
                     scope.launch {
                         error = null
                         try {
-                            val option = GetSignInWithGoogleOption.Builder(context.getString(R.string.default_web_client_id)).build()
+                            val option = GetSignInWithGoogleOption.Builder(com.bookmyturf.app.BuildConfig.GOOGLE_WEB_CLIENT_ID).build()
                             val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
                             val credential = CredentialManager.create(context).getCredential(context, request).credential
                             if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
