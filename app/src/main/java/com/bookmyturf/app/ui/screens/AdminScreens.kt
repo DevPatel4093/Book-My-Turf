@@ -119,7 +119,32 @@ fun AdminDashboardScreen(vm: AppViewModel, nav: NavController, onLogout: () -> U
     if (manageSlots != null) SlotManager(manageSlots!!, vm) { manageSlots = null }
 }
 
-@Composable private fun AdminTurfCard(turf: Turf, vm: AppViewModel, edit: () -> Unit, slots: () -> Unit) { Surface(color = Charcoal, shape = RoundedCornerShape(9.dp), border = BorderStroke(1.dp, Line)) { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { VenuePhoto(turf, Modifier.size(96.dp, 78.dp).clip(RoundedCornerShape(6.dp))); Spacer(Modifier.width(12.dp)); Column(Modifier.weight(1f)) { Row { Text(turf.name, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis); StatusBadge(if (turf.active) "Active" else "Inactive", if (turf.active) Lime else TextMuted) }; Text("${turf.area}, ${turf.city} • ₹${turf.pricePerHour}/hr", color = TextMuted); Row { TextButton(slots) { Text("SLOTS", color = Lime) }; TextButton(edit) { Text("EDIT") }; Switch(turf.active, { vm.setTurfActive(turf.id, it) }, colors = SwitchDefaults.colors(checkedThumbColor = Ink, checkedTrackColor = Lime)) } } } } }
+// Every text is one line, so all cards have the same height and line up.
+@Composable private fun AdminTurfCard(turf: Turf, vm: AppViewModel, edit: () -> Unit, slots: () -> Unit) {
+    Surface(color = Charcoal, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, Line)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                VenuePhoto(turf, Modifier.size(84.dp).clip(RoundedCornerShape(10.dp)))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(turf.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("${turf.area}, ${turf.city}", color = TextMuted, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("₹${turf.pricePerHour}/hr", Modifier.weight(1f), color = Lime, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                        StatusBadge(if (turf.active) "Active" else "Inactive", if (turf.active) Lime else TextMuted)
+                    }
+                }
+            }
+            HorizontalDivider(Modifier.padding(top = 10.dp, bottom = 2.dp), color = Line)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(slots) { Text("SLOTS", color = Lime) }
+                TextButton(edit) { Text("EDIT") }
+                Spacer(Modifier.weight(1f))
+                Switch(turf.active, { vm.setTurfActive(turf.id, it) }, colors = SwitchDefaults.colors(checkedThumbColor = Ink, checkedTrackColor = Lime))
+            }
+        }
+    }
+}
 
 @Composable private fun BookingManagement(vm: AppViewModel) {
     val bookings by vm.bookings.collectAsStateWithLifecycle()
