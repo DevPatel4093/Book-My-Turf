@@ -17,7 +17,9 @@ data class BookingDraft(
     val slots: List<TurfSlot> = emptyList(),
     val turfFee: Double = 800.0,
     val platformFee: Double = 20.0,
-    val gst: Double = 147.60
+    val gst: Double = 147.60,
+    // Kept across retries so the server can recognise a repeated payment.
+    val transactionId: String = ""
 ) {
     val total: Double get() = turfFee + platformFee + gst
     val timeLabel: String get() = when {
@@ -66,6 +68,9 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
     init {
         if (repository is SupabaseBookMyTurfRepository) viewModelScope.launch {
             repository.errors.collect { showMessage(it) }
+        }
+        if (repository is SupabaseBookMyTurfRepository) viewModelScope.launch {
+            repository.sessionEnded.collect { if (authRole.value != null) clearSignedInState() }
         }
         viewModelScope.launch {
             runCatching { (repository as? SupabaseBookMyTurfRepository)?.restoreSession() }
@@ -116,7 +121,7 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
     }
 
     fun setBookingDate(date: String) {
-        bookingDraft.value = bookingDraft.value.copy(date = date, slots = emptyList(), turfFee = 0.0, gst = 3.6)
+        bookingDraft.value = bookingDraft.value.copy(date = date, slots = emptyList(), transactionId = "", turfFee = 0.0, gst = 3.6)
     }
 
     fun toggleSlot(slot: TurfSlot, allSlots: List<TurfSlot>): Boolean {
@@ -134,6 +139,7 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
         val fee = next.sumOf { it.price }.toDouble()
         bookingDraft.value = bookingDraft.value.copy(
             slots = next,
+            transactionId = "",
             turfFee = fee,
             gst = (fee + bookingDraft.value.platformFee) * .18
         )
@@ -178,8 +184,11 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
             )
             // Ensure demo payment simulation is in SUCCESS mode
             paymentService.mode = DemoPaymentMode.SUCCESS
-            val result = paymentService.processPayment(paymentRequest)
-            val txId = if (result is PaymentResult.Success) result.transactionId else "BMT-DEMO-" + java.util.UUID.randomUUID().toString().replace("-", "").take(8).uppercase()
+            val txId = draft.transactionId.ifBlank {
+                val result = paymentService.processPayment(paymentRequest)
+                if (result is PaymentResult.Success) result.transactionId else "BMT-DEMO-" + java.util.UUID.randomUUID().toString().replace("-", "").take(8).uppercase()
+            }
+            bookingDraft.value = bookingDraft.value.copy(transactionId = txId)
 
             runCatching {
                 repository.createBooking(
@@ -198,6 +207,7 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
             }.onFailure {
                 paymentErrorMessage.value = it.message ?: "Could not complete the booking. Check your connection."
                 paymentState.value = PaymentState.FAILED
+                if (it is ServerRejected) bookingDraft.value = bookingDraft.value.copy(slots = emptyList(), transactionId = "", turfFee = 0.0, gst = 3.6)
             }
         }
     }
@@ -274,7 +284,8 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
         (repository as SupabaseBookMyTurfRepository).saveProfile(value)
         profile.value = value
     }
-    fun logout() { viewModelScope.launch { runCatching { (repository as? SupabaseBookMyTurfRepository)?.signOut() } }; authRole.value = null; profile.value = UserProfile("", "", "", ""); bookingDraft.value = BookingDraft(); lastBooking.value = null }
+    fun logout() { viewModelScope.launch { runCatching { (repository as? SupabaseBookMyTurfRepository)?.signOut() } }; clearSignedInState() }
+    private fun clearSignedInState() { authRole.value = null; profile.value = UserProfile("", "", "", ""); bookingDraft.value = BookingDraft(); lastBooking.value = null }
     fun showMessage(message: String) { snackbar.value = message }
     fun clearSnackbar() { snackbar.value = null }
 }

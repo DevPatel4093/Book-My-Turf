@@ -79,6 +79,12 @@ fun BookMyTurfRoot() {
     LaunchedEffect(currentRoute) {
         bottomBarScrollState.expand()
     }
+    // A session can end without the logout button: disabled account or rejected refresh token.
+    var wasSignedIn by remember { mutableStateOf(false) }
+    LaunchedEffect(restoredRole) {
+        if (restoredRole == null && wasSignedIn && nav.currentDestination?.route != Routes.LOGIN) nav.navigate(Routes.LOGIN) { popUpTo(0) }
+        wasSignedIn = restoredRole != null
+    }
     LaunchedEffect(message) {
         if (message != null) { snackbar.showSnackbar(message!!); vm.clearSnackbar() }
     }

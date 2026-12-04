@@ -52,3 +52,12 @@ test('users cannot write bookings directly or see and cancel others', async () =
   assert.ok((await asUser(a)('rpc/cancel_booking', { method: 'POST', body: { p_booking_id: mine.id } })).ok);
   assert.equal((await book(b, 18)).status, 200, 'cancel frees the hour');
 });
+
+test('retry with the same transaction id returns the same booking', async () => {
+  const p_transaction_id = tx();
+  const first = await book(a, 20, { p_transaction_id });
+  const again = await book(a, 20, { p_transaction_id });
+  assert.equal(again.status, 200, JSON.stringify(again.data));
+  assert.equal(again.data.id, first.data.id);
+  assert.match((await book(a, 21, { p_transaction_id })).data.message, /already used/);
+});

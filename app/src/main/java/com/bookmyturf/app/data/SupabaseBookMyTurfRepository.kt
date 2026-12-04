@@ -4,6 +4,9 @@ import com.bookmyturf.app.BuildConfig
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.serializer.KotlinXSerializer
 import io.github.jan.supabase.exceptions.RestException
+import io.github.jan.supabase.exceptions.HttpRequestException
+import io.github.jan.supabase.auth.status.SessionStatus
+import kotlinx.coroutines.flow.filter
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.serialization.json.Json
 import io.github.jan.supabase.auth.Auth
@@ -22,6 +25,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.util.UUID
+
+/** The server refused the request; retrying the same thing will not help. */
+class ServerRejected(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
 
 data class CloudSession(val profile: UserProfile, val admin: Boolean)
 
@@ -54,12 +60,12 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
     override val tournamentSyncUnavailable = _tournamentSyncUnavailable.asStateFlow()
 
     suspend fun signIn(email: String, password: String): CloudSession {
-        client.auth.signInWith(Email) { this.email = email.trim(); this.password = password }
+        server { client.auth.signInWith(Email) { this.email = email.trim(); this.password = password } }
         return openSession()
     }
 
     suspend fun signInWithGoogle(idToken: String): CloudSession {
-        client.auth.signInWith(IDToken) { this.idToken = idToken; provider = Google }
+        server { client.auth.signInWith(IDToken) { this.idToken = idToken; provider = Google } }
         return openSession()
     }
 
@@ -71,16 +77,18 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
     }
 
     suspend fun register(profile: UserProfile, password: String): CloudSession {
-        client.auth.signUpWith(Email) {
-            email = profile.email.trim()
-            this.password = password
-            data = buildJsonObject { put("full_name", profile.name); put("phone", profile.phone) }
+        server {
+            client.auth.signUpWith(Email) {
+                email = profile.email.trim()
+                this.password = password
+                data = buildJsonObject { put("full_name", profile.name); put("phone", profile.phone) }
+            }
         }
         check(client.auth.currentUserOrNull() != null) { "Account created. Open the link we emailed you, then sign in." }
         return openSession()
     }
 
-    suspend fun resetPassword(email: String) = client.auth.resetPasswordForEmail(email.trim())
+    suspend fun resetPassword(email: String) = server { client.auth.resetPasswordForEmail(email.trim()) }
 
     suspend fun signOut() {
         _operations.value = emptyOperations()
@@ -102,9 +110,17 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
     /** Reloads everything the signed-in account can see. */
     suspend fun refresh() {
         if (client.auth.currentUserOrNull() == null) return
-        loadProfile()
+        // Row-level security returns empty lists to a disabled account, so check explicitly.
+        if (loadProfile().disabled) {
+            signOut()
+            _errors.tryEmit("This account has been disabled. Contact the administrator.")
+            return
+        }
         loadData()
     }
+
+    /** Emits when the session is gone: signed out, or the server rejected the refresh token. */
+    val sessionEnded = client.auth.sessionStatus.filter { it is SessionStatus.NotAuthenticated }
 
     private suspend fun loadData() {
         loadTurfs()
@@ -155,7 +171,10 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
 
     /** Server messages without the request URL and headers that RestException.message carries. */
     private suspend fun <T> server(block: suspend () -> T): T = try { block() } catch (e: RestException) {
-        throw IllegalStateException(e.description ?: e.error, e)
+        throw ServerRejected(e.description ?: e.error, e)
+    } catch (e: HttpRequestException) {
+        // e.message carries the request URL and headers.
+        throw IllegalStateException("No connection. Check your internet and try again.", e)
     }
 
     private suspend fun loadTurfs() {
@@ -250,7 +269,7 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
     }
     // The server sets the amount and customer name; the app's values are not trusted.
     override suspend fun createBooking(turf: Turf, date: String, time: String, duration: Int, total: Double, customer: String, transactionId: String): Booking {
-        val booking = server {
+        val booking = try { server {
             client.postgrest.rpc("create_booking", buildJsonObject {
                 put("p_turf_id", turf.id)
                 put("p_day", bookingDate(date).toString())
@@ -258,9 +277,13 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
                 put("p_duration", duration)
                 put("p_transaction_id", transactionId)
             }).decodeAs<BookingRow>()
+        } } catch (e: Exception) {
+            // Show the slot grid as it is now.
+            runCatching { loadData() }
+            throw e
         }.toBooking()
         // The booking is saved at this point, so a failed reload must not report failure.
-        _bookings.value = listOf(booking) + _bookings.value
+        _bookings.value = (listOf(booking) + _bookings.value).distinctBy { it.id }
         runCatching { loadData() }
         return booking
     }
