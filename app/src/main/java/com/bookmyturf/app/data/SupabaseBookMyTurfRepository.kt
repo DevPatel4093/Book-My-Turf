@@ -2,6 +2,10 @@ package com.bookmyturf.app.data
 
 import com.bookmyturf.app.BuildConfig
 import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.serializer.KotlinXSerializer
+import io.github.jan.supabase.exceptions.RestException
+import io.github.jan.supabase.postgrest.postgrest
+import kotlinx.serialization.json.Json
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.Google
@@ -10,6 +14,7 @@ import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Order
+import io.github.jan.supabase.postgrest.query.Columns
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -23,6 +28,8 @@ import kotlinx.serialization.json.put
  */
 class SupabaseBookMyTurfRepository : BookMyTurfRepository {
     private val client = createSupabaseClient(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY) {
+        // encodeDefaults: an upsert must send false and 0, not drop them.
+        defaultSerializer = KotlinXSerializer(Json { ignoreUnknownKeys = true; encodeDefaults = true })
         install(Auth)
         install(Postgrest)
     }
@@ -74,7 +81,7 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
 
     suspend fun signOut() {
         _operations.value = emptyOperations()
-        _turfs.value = emptyList()
+        _turfs.value = emptyList(); _bookings.value = emptyList(); _notifications.value = emptyList()
         client.auth.signOut()
     }
 
@@ -97,6 +104,35 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
 
     private suspend fun loadData() {
         loadTurfs()
+        loadBookings()
+        loadSlots()
+        loadNotifications()
+    }
+
+    private suspend fun loadBookings() {
+        _bookings.value = client.from("bookings").select { order("created_at", Order.DESCENDING) }.decodeList<BookingRow>().map { it.toBooking() }
+    }
+
+    private suspend fun loadSlots() {
+        val today = java.time.LocalDate.now().toString()
+        val overrides = client.from("slot_overrides").select { filter { gte("day", today) } }.decodeList<SlotRow>()
+        val reservations = client.from("reservations").select(Columns.list("turf_id", "day", "hour", "price")) { filter { gte("day", today) } }.decodeList<ReservationRow>()
+        val settings = client.from("settings").select().decodeSingle<SettingsRow>()
+        _operations.value = _operations.value.copy(
+            slotOverrides = mergeSlots(overrides, reservations),
+            settings = mapOf("acceptBookings" to settings.acceptBookings)
+        )
+    }
+
+    private suspend fun loadNotifications() {
+        val uid = userId()
+        _notifications.value = client.from("notifications").select { filter { eq("user_id", uid) }; order("created_at", Order.DESCENDING) }
+            .decodeList<NotificationRow>().map { it.toNotification() }
+    }
+
+    /** Server messages without the request URL and headers that RestException.message carries. */
+    private suspend fun <T> server(block: suspend () -> T): T = try { block() } catch (e: RestException) {
+        throw IllegalStateException(e.description ?: e.error, e)
     }
 
     private suspend fun loadTurfs() {
@@ -132,7 +168,11 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
     override suspend fun setTournamentActive(id: String, active: Boolean) = notMoved()
     override suspend fun setTournamentRegistrationStatus(id: String, status: String) = notMoved()
     override suspend fun updateOperations(change: (OperationsState) -> OperationsState) = notMoved()
-    override suspend fun markNotificationsRead() = notMoved()
+    override suspend fun markNotificationsRead() {
+        val uid = userId()
+        client.from("notifications").update({ set("unread", false) }) { filter { eq("user_id", uid); eq("unread", true) } }
+        loadNotifications()
+    }
     override suspend fun toggleFavorite(turfId: String) {
         val uid = userId()
         if (_turfs.value.any { it.id == turfId && it.isFavorite })
@@ -140,8 +180,26 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
         else client.from("favorites").insert(FavoriteRow(uid, turfId))
         loadTurfs()
     }
-    override suspend fun createBooking(turf: Turf, date: String, time: String, duration: Int, total: Double, customer: String, transactionId: String): Booking = notMoved()
-    override suspend fun cancelBooking(bookingId: String) = notMoved()
+    // The server sets the amount and customer name; the app's values are not trusted.
+    override suspend fun createBooking(turf: Turf, date: String, time: String, duration: Int, total: Double, customer: String, transactionId: String): Booking {
+        val booking = server {
+            client.postgrest.rpc("create_booking", buildJsonObject {
+                put("p_turf_id", turf.id)
+                put("p_day", bookingDate(date).toString())
+                put("p_start_hour", bookingStart(time).hour)
+                put("p_duration", duration)
+                put("p_transaction_id", transactionId)
+            }).decodeAs<BookingRow>()
+        }.toBooking()
+        // The booking is saved at this point, so a failed reload must not report failure.
+        _bookings.value = listOf(booking) + _bookings.value
+        runCatching { loadData() }
+        return booking
+    }
+    override suspend fun cancelBooking(bookingId: String) {
+        server { client.postgrest.rpc("cancel_booking", buildJsonObject { put("p_booking_id", bookingId) }) }
+        loadData()
+    }
     override suspend fun setTurfActive(turfId: String, active: Boolean) = notMoved()
     override suspend fun deleteTurf(turfId: String) = notMoved()
     override suspend fun upsertTurf(turf: Turf) = notMoved()

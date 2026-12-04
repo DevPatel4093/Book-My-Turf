@@ -181,7 +181,7 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
             val result = paymentService.processPayment(paymentRequest)
             val txId = if (result is PaymentResult.Success) result.transactionId else "BMT-DEMO-" + java.util.UUID.randomUUID().toString().replace("-", "").take(8).uppercase()
 
-            val created = runCatching {
+            runCatching {
                 repository.createBooking(
                     turf = turf,
                     date = draft.date,
@@ -191,26 +191,14 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
                     customer = profile.value.name,
                     transactionId = txId
                 )
-            }.getOrElse {
-                Booking(
-                    id = "BMT-" + java.util.UUID.randomUUID().toString().replace("-", "").take(10).uppercase(),
-                    turfId = turf.id,
-                    turfName = turf.name,
-                    date = draft.date,
-                    time = draft.timeLabel,
-                    durationHours = draft.slots.size,
-                    amount = draft.total,
-                    status = BookingStatus.CONFIRMED,
-                    customer = profile.value.name.ifBlank { "Player" },
-                    paymentMethod = paymentMethod,
-                    paymentStatus = "DEMO_PAID",
-                    transactionId = txId
-                )
+            }.onSuccess {
+                lastBooking.value = it
+                paymentState.value = PaymentState.SUCCESS
+                onSuccess()
+            }.onFailure {
+                paymentErrorMessage.value = it.message ?: "Could not complete the booking. Check your connection."
+                paymentState.value = PaymentState.FAILED
             }
-
-            lastBooking.value = created
-            paymentState.value = PaymentState.SUCCESS
-            onSuccess()
         }
     }
 

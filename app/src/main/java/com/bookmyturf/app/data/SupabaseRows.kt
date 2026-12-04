@@ -2,6 +2,8 @@ package com.bookmyturf.app.data
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import java.time.LocalDate
+import java.time.LocalTime
 
 @Serializable
 data class ProfileRow(
@@ -52,3 +54,58 @@ data class TurfRow(
 
 @Serializable
 data class FavoriteRow(@SerialName("user_id") val userId: String, @SerialName("turf_id") val turfId: String)
+
+private fun appDate(day: String) = LocalDate.parse(day).format(bookingDateFormat)
+private fun appTime(hour: Int) = LocalTime.of(hour % 24, 0).format(slotTimeFormat)
+
+@Serializable
+data class BookingRow(
+    val id: String,
+    @SerialName("turf_id") val turfId: String,
+    @SerialName("turf_name") val turfName: String,
+    val day: String,
+    @SerialName("start_hour") val startHour: Int,
+    val duration: Int,
+    val amount: Double,
+    val status: String = "CONFIRMED",
+    val customer: String = "Player",
+    @SerialName("payment_method") val paymentMethod: String = "DEMO_UPI",
+    @SerialName("payment_status") val paymentStatus: String = "DEMO_PAID",
+    @SerialName("transaction_id") val transactionId: String = ""
+) {
+    fun toBooking() = Booking(
+        id, turfId, turfName, appDate(day), "${appTime(startHour)} - ${appTime(startHour + duration)}", duration, amount,
+        runCatching { BookingStatus.valueOf(status) }.getOrDefault(BookingStatus.CONFIRMED),
+        customer, paymentMethod, paymentStatus, transactionId
+    )
+}
+
+@Serializable
+data class SlotRow(@SerialName("turf_id") val turfId: String, val day: String, val hour: Int, val price: Int, val state: String)
+
+@Serializable
+data class ReservationRow(@SerialName("turf_id") val turfId: String, val day: String, val hour: Int, val price: Int)
+
+/** Slot changes keyed "turfId|5 December 2026", as the screens expect. A booking wins over an admin setting. */
+fun mergeSlots(overrides: List<SlotRow>, reservations: List<ReservationRow>): Map<String, List<TurfSlot>> {
+    val all = overrides.map { Triple(it.turfId to it.day, it.hour, it.price to SlotState.valueOf(it.state)) } +
+        reservations.map { Triple(it.turfId to it.day, it.hour, it.price to SlotState.BOOKED) }
+    return all.groupBy { "${it.first.first}|${appDate(it.first.second)}" }.mapValues { (_, slots) ->
+        slots.associateBy { it.second }.values.sortedBy { it.second }.map { TurfSlot(appTime(it.second), it.third.first, it.third.second) }
+    }
+}
+
+@Serializable
+data class SettingsRow(@SerialName("accept_bookings") val acceptBookings: Boolean = true)
+
+@Serializable
+data class NotificationRow(
+    val id: String,
+    val title: String,
+    val message: String,
+    val unread: Boolean,
+    val type: String,
+    @SerialName("created_at") val createdAt: String = ""
+) {
+    fun toNotification() = AppNotification(id, title, message, createdAt.take(10), unread, type)
+}
