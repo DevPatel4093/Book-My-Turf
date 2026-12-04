@@ -23,8 +23,10 @@ after(async () => {
 test('server calculates the amount', async () => {
   const r = await book(a, 10);
   assert.equal(r.status, 200, JSON.stringify(r.data));
-  assert.equal(Number(r.data.amount), 1203.6);
+  // first booking: 20% off the turf fee, (800 + 20) * 1.18
+  assert.equal(Number(r.data.amount), 967.6);
   assert.equal(r.data.status, 'CONFIRMED');
+  assert.equal(Number((await book(a, 11)).data.amount), 1203.6, 'second booking pays full price');
 });
 
 test('two users booking the same hour: exactly one wins', async () => {

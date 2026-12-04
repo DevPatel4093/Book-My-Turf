@@ -211,7 +211,7 @@ fun BookingSummaryScreen(vm: AppViewModel, nav: NavController) {
             Spacer(Modifier.height(20.dp)); BookingSectionTitle("Game details")
             SummaryRow("Turf", turf.name); SummaryRow("Date", d.date); SummaryRow("Time", d.timeLabel); SummaryRow("Duration", "${d.slots.size} hour${if (d.slots.size == 1) "" else "s"}")
             Spacer(Modifier.height(24.dp)); BookingSectionTitle("Price breakdown")
-            SummaryRow("Turf fee", formatInr(d.turfFee)); SummaryRow("Platform fee", formatInr(d.platformFee)); SummaryRow("GST (18%)", formatInr(d.gst)); HorizontalDivider(Modifier.padding(vertical = 12.dp), color = Line); SummaryRow("TOTAL", formatInr(d.total), true)
+            SummaryRow("Turf fee", formatInr(d.turfFee)); if (d.discount > 0) SummaryRow("First game offer (20%)", "−" + formatInr(d.discount)); SummaryRow("Platform fee", formatInr(d.platformFee)); SummaryRow("GST (18%)", formatInr(d.gst)); HorizontalDivider(Modifier.padding(vertical = 12.dp), color = Line); SummaryRow("TOTAL", formatInr(d.total), true)
             Spacer(Modifier.height(18.dp)); Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.VerifiedUser, null, tint = PulseLavender); Spacer(Modifier.width(10.dp)); Text("Your booking is protected by BookMyTurf's cancellation policy.", color = TextMuted, style = MaterialTheme.typography.bodyMedium) }
         }
     }

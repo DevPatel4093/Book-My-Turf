@@ -56,7 +56,7 @@ private data class Spotlight(
 
 private val spotlights = listOf(
     Spotlight("VADODARA CRICKET CHAMPIONS LEAGUE", "FEATURED TOURNAMENT", "6-a-side • Gotri • Registrations soon", R.drawable.vccl_thumbnail, Color(0xFFFFA24C), Sport.CRICKET, R.raw.vccl),
-    Spotlight("YOUR FIRST GAME. 20% OFF.", "TODAY'S OFFER", "Use FIRSTGAME • Demo offer", R.drawable.spotlight_first_game_v2, PulseLavender, Sport.FOOTBALL),
+    Spotlight("YOUR FIRST GAME. 20% OFF.", "TODAY'S OFFER", "Applied automatically to your first booking", R.drawable.spotlight_first_game_v2, PulseLavender, Sport.FOOTBALL),
     Spotlight("FRIDAY NIGHT FLOODLIGHT FIVES", "SQUAD SPOTLIGHT", "Football • 5-a-side • Under the lights", R.drawable.spotlight_squad_football_v2, PulseLavender, Sport.FOOTBALL),
     Spotlight("RALLY THE WEEKEND", "WEEKEND WATCHLIST", "Badminton • Fixtures, results and highlights", R.drawable.spotlight_badminton_weekend_v2, Color(0xFF71E5DF), Sport.BADMINTON)
 )

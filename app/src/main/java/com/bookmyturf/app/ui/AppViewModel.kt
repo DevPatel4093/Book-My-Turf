@@ -19,9 +19,10 @@ data class BookingDraft(
     val platformFee: Double = 20.0,
     val gst: Double = 147.60,
     // Kept across retries so the server can recognise a repeated payment.
-    val transactionId: String = ""
+    val transactionId: String = "",
+    val discount: Double = 0.0
 ) {
-    val total: Double get() = turfFee + platformFee + gst
+    val total: Double get() = turfFee - discount + platformFee + gst
     val timeLabel: String get() = when {
         slots.isEmpty() -> "Select a time"
         else -> "${slots.first().time} - ${oneHourAfter(slots.last().time)}"
@@ -38,7 +39,7 @@ enum class PaymentState { IDLE, PROCESSING, SUCCESS, FAILED }
 
 class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
     val turfs: StateFlow<List<Turf>> = repository.turfs.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val bookings: StateFlow<List<Booking>> = repository.bookings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val bookings: StateFlow<List<Booking>> = repository.bookings.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val operations = repository.operations.stateIn(viewModelScope, SharingStarted.Eagerly, SupabaseBookMyTurfRepository.emptyOperations())
     val notifications: StateFlow<List<AppNotification>> = repository.notifications.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val tournaments: StateFlow<List<Tournament>> = repository.tournaments.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -121,12 +122,13 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
 
     fun beginBooking(turf: Turf) {
         val fee = turf.pricePerHour.toDouble()
-        bookingDraft.value = BookingDraft(turf = turf, turfFee = fee, gst = (fee + 20.0) * .18)
+        val discount = firstGameDiscount(fee, bookings.value, operations.value.offers)
+        bookingDraft.value = BookingDraft(turf = turf, turfFee = fee, discount = discount, gst = (fee - discount + 20.0) * .18)
         paymentState.value = PaymentState.IDLE
     }
 
     fun setBookingDate(date: String) {
-        bookingDraft.value = bookingDraft.value.copy(date = date, slots = emptyList(), transactionId = "", turfFee = 0.0, gst = 3.6)
+        bookingDraft.value = bookingDraft.value.copy(date = date, slots = emptyList(), transactionId = "", turfFee = 0.0, discount = 0.0, gst = 3.6)
     }
 
     fun toggleSlot(slot: TurfSlot, allSlots: List<TurfSlot>): Boolean {
@@ -142,11 +144,13 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
             }
         }
         val fee = next.sumOf { it.price }.toDouble()
+        val discount = firstGameDiscount(fee, bookings.value, operations.value.offers)
         bookingDraft.value = bookingDraft.value.copy(
             slots = next,
+            discount = discount,
             transactionId = "",
             turfFee = fee,
-            gst = (fee + bookingDraft.value.platformFee) * .18
+            gst = (fee - discount + bookingDraft.value.platformFee) * .18
         )
         return true
     }
@@ -204,7 +208,7 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
             }.onFailure {
                 paymentErrorMessage.value = it.message ?: "Could not complete the booking. Check your connection."
                 paymentState.value = PaymentState.FAILED
-                if (it is ServerRejected) bookingDraft.value = bookingDraft.value.copy(slots = emptyList(), transactionId = "", turfFee = 0.0, gst = 3.6)
+                if (it is ServerRejected) bookingDraft.value = bookingDraft.value.copy(slots = emptyList(), transactionId = "", turfFee = 0.0, discount = 0.0, gst = 3.6)
             }
         }
     }

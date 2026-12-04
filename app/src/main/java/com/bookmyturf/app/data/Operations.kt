@@ -44,3 +44,8 @@ fun venueSlots(turf: Turf, date: String, operations: OperationsState, bookings: 
         })
     }
 }
+
+/** Shown before payment; the server applies the same rule to what is charged. */
+fun firstGameDiscount(turfFee: Double, myBookings: List<Booking>, offers: List<VenueOffer>): Double =
+    if (offers.any { it.code == "FIRSTGAME" && it.active } && myBookings.none { it.status != BookingStatus.CANCELLED })
+        Math.round(turfFee * 20.0) / 100.0 else 0.0
