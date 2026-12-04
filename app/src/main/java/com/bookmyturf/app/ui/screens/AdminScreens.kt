@@ -143,24 +143,24 @@ fun AdminDashboardScreen(vm: AppViewModel, nav: NavController, onLogout: () -> U
 }
 
 @Composable private fun CompactAdminBooking(b: Booking, action: Boolean = false, onAction: () -> Unit = {}) {
-    Surface(color = Charcoal, shape = RoundedCornerShape(7.dp), border = BorderStroke(1.dp, Line)) {
-        Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+    Surface(color = Charcoal, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, Line)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(b.customer, Modifier.weight(1f).padding(end = 8.dp), style = MaterialTheme.typography.titleMedium)
+                Text(formatInr(b.amount), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(b.turfName)
+            Text("${b.date} • ${b.time}", color = TextMuted, style = MaterialTheme.typography.bodyMedium)
+            HorizontalDivider(Modifier.padding(vertical = 4.dp), color = Line)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
                     Text(b.id, color = Lime, style = MaterialTheme.typography.labelMedium)
-                    if (b.transactionId.isNotBlank()) {
-                        Text(" · Tx: ${b.transactionId}", color = TextMuted, style = MaterialTheme.typography.labelSmall)
-                    }
+                    if (b.transactionId.isNotBlank()) Text(b.transactionId, color = TextMuted, style = MaterialTheme.typography.labelSmall)
+                    Text("Demo UPI payment", color = TextMuted, style = MaterialTheme.typography.labelSmall)
                 }
-                Text("${b.customer} • ${b.turfName}", fontWeight = FontWeight.Bold)
-                Text("${b.date} • ${b.time}", color = TextMuted)
-                Text("${b.paymentStatus} (${b.paymentMethod})", color = Lime.copy(alpha = 0.8f), style = MaterialTheme.typography.labelSmall)
+                StatusBadge(b.status.name, when (b.status) { BookingStatus.CONFIRMED -> Lime; BookingStatus.COMPLETED -> Color(0xFF55B8FF); BookingStatus.CANCELLED -> Danger })
             }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(formatInr(b.amount), fontWeight = FontWeight.Black)
-                StatusBadge(b.status.name, when(b.status){ BookingStatus.CONFIRMED->Lime; BookingStatus.COMPLETED->Color(0xFF55B8FF); BookingStatus.CANCELLED->Danger })
-                if(action) TextButton(onAction) { Text(if(b.status==BookingStatus.CONFIRMED) "CANCEL" else "VIEW", color = if(b.status==BookingStatus.CONFIRMED) Danger else Lime) }
-            }
+            if (action) TextButton(onAction, Modifier.align(Alignment.End)) { Text(if (b.status == BookingStatus.CONFIRMED) "CANCEL" else "VIEW", color = if (b.status == BookingStatus.CONFIRMED) Danger else Lime) }
         }
     }
 }

@@ -82,10 +82,29 @@ private val AppShapes = Shapes(
 
 val LocalAdminStyle = androidx.compose.runtime.staticCompositionLocalOf { false }
 
+/** Admin screens are dense lists, so every size is a step smaller than the shared styles. */
+private fun TextStyle.sized(size: Int, line: Int) = copy(fontSize = size.sp, lineHeight = line.sp, letterSpacing = 0.sp)
+
+private val AdminTypography = AppTypography.copy(
+    displayLarge = AppTypography.displayLarge.sized(30, 38),
+    displayMedium = AppTypography.displayMedium.sized(26, 34),
+    headlineLarge = AppTypography.headlineLarge.sized(22, 30),
+    headlineMedium = AppTypography.headlineMedium.sized(18, 26),
+    headlineSmall = AppTypography.headlineSmall.sized(18, 26),
+    titleLarge = AppTypography.titleLarge.sized(16, 24),
+    titleMedium = AppTypography.titleMedium.sized(14, 20),
+    bodyLarge = AppTypography.bodyLarge.sized(13, 19),
+    bodyMedium = AppTypography.bodyMedium.sized(12, 18),
+    bodySmall = AppTypography.bodySmall.sized(11, 16),
+    labelLarge = AppTypography.labelLarge.sized(12, 18),
+    labelMedium = AppTypography.labelMedium.sized(11, 16),
+    labelSmall = AppTypography.labelSmall.sized(10, 14)
+)
+
 @Composable
 fun AdminAppearance(content: @Composable () -> Unit) {
     androidx.compose.runtime.CompositionLocalProvider(LocalAdminStyle provides true) {
-        MaterialTheme(colorScheme = DarkColors, typography = AppTypography, shapes = AppShapes, content = content)
+        MaterialTheme(colorScheme = DarkColors, typography = AdminTypography, shapes = AppShapes, content = content)
     }
 }
 
