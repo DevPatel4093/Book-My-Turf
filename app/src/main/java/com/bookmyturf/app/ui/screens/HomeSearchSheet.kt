@@ -114,7 +114,7 @@ fun HomeSearchSheet(
                     Text("Try another location or sport.", color = TextMuted, style = MaterialTheme.typography.bodyMedium)
                 }
             } else {
-                LazyColumn(Modifier.heightIn(max = 330.dp), contentPadding = PaddingValues(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = 330.dp), contentPadding = PaddingValues(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(matches, key = { it.id }) { turf ->
                         Surface(
                             modifier = Modifier.fillMaxWidth().clickable { onTurfOpen(turf) },

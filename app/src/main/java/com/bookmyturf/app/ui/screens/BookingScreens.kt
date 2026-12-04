@@ -2,6 +2,7 @@
 
 package com.bookmyturf.app.ui.screens
 
+import androidx.activity.compose.BackHandler
 import android.content.Intent
 import android.provider.CalendarContract
 import androidx.compose.animation.*
@@ -186,7 +187,7 @@ fun SlotBookingScreen(vm: AppViewModel, id: String, nav: NavController) {
         LazyColumn(Modifier.padding(padding).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
             item { Text(turf.name, fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall); Text("Choose a date", color = TextMuted, style = MaterialTheme.typography.labelMedium); Spacer(Modifier.height(10.dp)); LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(dates) { d -> BookingChip(d.second, draft.date == d.first) { vm.setBookingDate(d.first) } } } }
             item { Row(verticalAlignment = Alignment.CenterVertically) { Text("Choose your time", fontFamily = AppFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium); Spacer(Modifier.weight(1f)); Box(Modifier.size(8.dp).background(PulseLavender, CircleShape)); Text(" Available", color = TextMuted, style = MaterialTheme.typography.bodyMedium); Spacer(Modifier.width(10.dp)); Box(Modifier.size(8.dp).background(Line, CircleShape)); Text(" Unavailable", color = TextMuted, style = MaterialTheme.typography.bodyMedium) } }
-            items(slots.chunked(2)) { row -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { slot -> SlotCard(slot, slot in draft.slots, Modifier.weight(1f)) { if (!vm.toggleSlot(slot, slots)) vm.showMessage("Choose consecutive available slots.") } }; if (row.size == 1) Spacer(Modifier.weight(1f)) } }
+            items(slots.chunked(2)) { row -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { slot -> SlotCard(slot, slot in draft.slots, Modifier.weight(1f)) { if (!vm.toggleSlot(slot, slots)) vm.showMessage("Choose up to 4 hours in a row.") } }; if (row.size == 1) Spacer(Modifier.weight(1f)) } }
             item { Surface(color = PulseLavender.copy(.08f), shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, PulseLavender.copy(.3f))) { Row(Modifier.padding(14.dp)) { Icon(Icons.Default.Info, null, tint = PulseLavender); Spacer(Modifier.width(10.dp)); Text("Select adjacent available slots for a longer game. Booked and blocked slots cannot be selected.", color = TextMuted) } } }
         }
     }
@@ -230,22 +231,23 @@ fun PaymentScreen(vm: AppViewModel, nav: NavController) {
     var selectedUpiApp by remember { mutableStateOf("Google Pay") }
     val upiApps = listOf("Google Pay", "PhonePe", "Paytm", "BHIM UPI", "CRED")
     var showDevControls by remember { mutableStateOf(false) }
+    BackHandler(enabled = state == PaymentState.PROCESSING) {}
 
     Scaffold(
-        topBar = { BookingTopBar("Secure Checkout", nav, true) },
+        topBar = { BookingTopBar("Secure Checkout", nav, state != PaymentState.PROCESSING) },
         bottomBar = {
             Surface(color = Ink, shadowElevation = 12.dp) {
                 Column(Modifier.navigationBarsPadding().padding(16.dp)) {
                     if (state == PaymentState.FAILED) {
                         Button(
-                            onClick = { vm.resetPaymentState() },
+                            onClick = { vm.resetPaymentState(); if (draft.slots.isEmpty()) nav.popBackStack(Routes.SLOTS, false) },
                             modifier = Modifier.fillMaxWidth().height(54.dp),
                             shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Danger, contentColor = Color.White)
                         ) {
                             Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Try Again")
+                            Text(if (draft.slots.isEmpty()) "Choose another slot" else "Try Again")
                         }
                     } else {
                         BookingButton(
@@ -253,7 +255,7 @@ fun PaymentScreen(vm: AppViewModel, nav: NavController) {
                             onClick = {
                                 vm.processDemoPayment(selectedUpiApp) {
                                     nav.navigate(Routes.CONFIRMATION) {
-                                        popUpTo(Routes.PAYMENT) { inclusive = true }
+                                        popUpTo(Routes.USER)
                                     }
                                 }
                             },
@@ -561,9 +563,12 @@ fun ConfirmationScreen(vm: AppViewModel, nav: NavController) {
         OutlinedButton(
             onClick = {
                 runCatching {
+                    val start = java.time.LocalDateTime.of(bookingDate(b.date), bookingStart(b.time)).atZone(java.time.ZoneId.of("Asia/Kolkata")).toInstant().toEpochMilli()
                     context.startActivity(
                         Intent(Intent.ACTION_INSERT)
                             .setData(CalendarContract.Events.CONTENT_URI)
+                            .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
+                            .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, start + b.durationHours * 3_600_000L)
                             .putExtra(CalendarContract.Events.TITLE, "Game at ${b.turfName}")
                             .putExtra(CalendarContract.Events.DESCRIPTION, "BookMyTurf Booking ${b.id}\nTx ID: ${b.transactionId}")
                     )
@@ -577,7 +582,11 @@ fun ConfirmationScreen(vm: AppViewModel, nav: NavController) {
             Spacer(Modifier.width(8.dp))
             Text("ADD TO CALENDAR")
         }
-        TextButton(onClick = { vm.showMessage("Map directions preview opened.") }) {
+        TextButton(onClick = {
+            val place = vm.bookingDraft.value.turf?.let { "${it.name}, ${it.area}, ${it.city}" } ?: b.turfName
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("geo:0,0?q=" + android.net.Uri.encode(place)))) }
+                .onFailure { vm.showMessage("No maps app found.") }
+        }) {
             Icon(Icons.Default.Directions, null, tint = PulseLavender)
             Spacer(Modifier.width(8.dp))
             Text("GET DIRECTIONS", color = PulseLavender)

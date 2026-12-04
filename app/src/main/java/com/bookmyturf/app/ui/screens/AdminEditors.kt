@@ -208,9 +208,12 @@ internal fun SlotManager(turf: Turf, vm: AppViewModel, close: () -> Unit) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items((0L..6L).map { LocalDate.now().plusDays(it).format(bookingDateFormat) }) { day -> Tag(day, date == day) { date = day } }
             }
-            LazyColumn(Modifier.heightIn(max = 400.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(Modifier.weight(1f, fill = false).heightIn(max = 400.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(slots, key = { it.time }) { original ->
-                    val slot = changes[original.time] ?: original
+                    // Start from the saved state: "original" also shows temporary blocks (past hour, bookings paused).
+                    val slot = changes[original.time] ?: if (original.state == SlotState.BOOKED) original else original.copy(
+                        state = ops.slotOverrides["${turf.id}|$date"]?.firstOrNull { it.time == original.time }?.state ?: SlotState.AVAILABLE
+                    )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(slot.time, Modifier.weight(1f))
                         OutlinedTextField(

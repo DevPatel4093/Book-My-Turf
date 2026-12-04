@@ -1,5 +1,8 @@
 package com.bookmyturf.app.data
 
+import io.ktor.client.plugins.HttpRequestTimeoutException
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.coroutineScope
 import com.bookmyturf.app.BuildConfig
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.serializer.KotlinXSerializer
@@ -124,14 +127,14 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
     /** Emits when the session is gone: signed out, or the server rejected the refresh token. */
     val sessionEnded = client.auth.sessionStatus.filter { it is SessionStatus.NotAuthenticated }
 
-    private suspend fun loadData() {
-        loadTurfs()
-        loadBookings()
-        loadSlots()
-        loadNotifications()
-        loadAdminData()
+    private suspend fun loadData(): Unit = coroutineScope {
+        launch { loadTurfs() }
+        launch { loadBookings() }
+        launch { loadSlots() }
+        launch { loadNotifications() }
+        launch { loadAdminData() }
         // Tournaments have their own error flag in the UI.
-        runCatching { loadTournaments() }.also { _tournamentSyncUnavailable.value = it.isFailure }
+        launch { runCatching { loadTournaments() }.also { _tournamentSyncUnavailable.value = it.isFailure } }
     }
 
     private suspend fun loadTournaments() {
@@ -177,6 +180,8 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
     } catch (e: HttpRequestException) {
         // e.message carries the request URL and headers.
         throw IllegalStateException("No connection. Check your internet and try again.", e)
+    } catch (e: HttpRequestTimeoutException) {
+        throw IllegalStateException("The connection is too slow. Try again.", e)
     }
 
     private suspend fun loadTurfs() {
@@ -199,7 +204,7 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
 
     private suspend fun loadProfile(): ProfileRow {
         val uid = userId()
-        val row = client.from("profiles").select { filter { eq("id", uid) } }.decodeSingle<ProfileRow>()
+        val row = server { client.from("profiles").select { filter { eq("id", uid) } }.decodeSingle<ProfileRow>() }
         _operations.value = _operations.value.copy(profiles = listOf(row.toProfile()))
         return row
     }
@@ -208,8 +213,7 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
 
     /** Runs a write, then reloads so the screens show what the server stored. */
     private suspend fun write(block: suspend () -> Unit) {
-        server { block() }
-        loadData()
+        server { block(); loadData() }
     }
 
     override suspend fun upsertTournament(tournament: Tournament) {
@@ -257,12 +261,12 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
         }
     }
 
-    override suspend fun markNotificationsRead() {
+    override suspend fun markNotificationsRead() = server {
         val uid = userId()
         client.from("notifications").update({ set("unread", false) }) { filter { eq("user_id", uid); eq("unread", true) } }
         loadNotifications()
     }
-    override suspend fun toggleFavorite(turfId: String) {
+    override suspend fun toggleFavorite(turfId: String) = server {
         val uid = userId()
         if (_turfs.value.any { it.id == turfId && it.isFavorite })
             client.from("favorites").delete { filter { eq("user_id", uid); eq("turf_id", turfId) } }

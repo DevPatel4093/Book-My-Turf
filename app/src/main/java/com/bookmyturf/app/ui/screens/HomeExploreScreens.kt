@@ -707,13 +707,13 @@ fun UserHomeScreen(vm: AppViewModel, nav: NavController) {
         turfs.mapNotNull { turf ->
             if (!turf.active || (selectedSport != null && selectedSport !in turf.sports)) return@mapNotNull null
             val calculated = userPlace?.let { origin -> turfPlaces[turf.city.lowercase()]?.let { distanceKm(origin, it) } }
-            val isNearby = calculated?.let { it <= 50.0 } ?: turf.city.equals(selectedCity, ignoreCase = true)
+            val isNearby = selectedCity == null || (calculated?.let { it <= 50.0 } ?: turf.city.equals(selectedCity, ignoreCase = true))
             if (isNearby) turf.copy(distanceKm = calculated ?: turf.distanceKm) else null
         }.sortedBy { it.distanceKm }
     }
     val locationLabel = selectedCity?.let { "$it, India" } ?: "Choose location"
     val recommendedTournaments = tournaments.filter { tournament ->
-        tournament.active && (selectedSport == null || tournament.sport == selectedSport) &&
+        tournament.active && !isPast(tournament.date) && (selectedSport == null || tournament.sport == selectedSport) &&
             (selectedCity == null || tournament.city.equals(selectedCity, ignoreCase = true))
     }.take(2)
 
@@ -846,7 +846,7 @@ fun UserHomeScreen(vm: AppViewModel, nav: NavController) {
         turfs = turfs,
         selectedCity = selectedCity,
         selectedSport = selectedSport,
-        onCityChange = { selectedCity = it },
+        onCityChange = { selectedCity = it; userPlace = null },
         onSportChange = { selectedSport = it },
         onTurfOpen = { turf -> showSearch = false; nav.navigate(Routes.turf(turf.id)) },
         onDismiss = { showSearch = false }
@@ -910,3 +910,5 @@ private fun LocationPickerSheet(
         }
     }
 }
+
+fun isPast(date: String) = runCatching { java.time.LocalDate.parse(date).isBefore(java.time.LocalDate.now()) }.getOrDefault(false)

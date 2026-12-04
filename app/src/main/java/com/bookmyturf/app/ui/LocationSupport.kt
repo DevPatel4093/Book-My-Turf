@@ -54,19 +54,25 @@ private suspend fun reverseGeocode(context: Context, lat: Double, lon: Double): 
     geocodeCoordinates(context, lat, lon)?.let { it.locality ?: it.subAdminArea }
 
 @Suppress("DEPRECATION")
-private suspend fun geocode(context: Context, name: String): android.location.Address? {
+private suspend fun geocode(context: Context, name: String): android.location.Address? = runCatching {
     val coder = Geocoder(context, Locale.getDefault())
-    return if (android.os.Build.VERSION.SDK_INT >= 33) suspendCancellableCoroutine { continuation ->
-        coder.getFromLocationName(name, 1) { results -> if (continuation.isActive) continuation.resume(results.firstOrNull()) }
+    if (android.os.Build.VERSION.SDK_INT >= 33) suspendCancellableCoroutine { continuation ->
+        coder.getFromLocationName(name, 1, listener(continuation))
     } else withContext(Dispatchers.IO) { coder.getFromLocationName(name, 1)?.firstOrNull() }
-}
+}.getOrNull()
 
 @Suppress("DEPRECATION")
-private suspend fun geocodeCoordinates(context: Context, lat: Double, lon: Double): android.location.Address? {
+private suspend fun geocodeCoordinates(context: Context, lat: Double, lon: Double): android.location.Address? = runCatching {
     val coder = Geocoder(context, Locale.getDefault())
-    return if (android.os.Build.VERSION.SDK_INT >= 33) suspendCancellableCoroutine { continuation ->
-        coder.getFromLocation(lat, lon, 1) { results -> if (continuation.isActive) continuation.resume(results.firstOrNull()) }
+    if (android.os.Build.VERSION.SDK_INT >= 33) suspendCancellableCoroutine { continuation ->
+        coder.getFromLocation(lat, lon, 1, listener(continuation))
     } else withContext(Dispatchers.IO) { coder.getFromLocation(lat, lon, 1)?.firstOrNull() }
+}.getOrNull()
+
+@androidx.annotation.RequiresApi(33)
+private fun listener(continuation: kotlinx.coroutines.CancellableContinuation<android.location.Address?>) = object : Geocoder.GeocodeListener {
+    override fun onGeocode(results: MutableList<android.location.Address>) { if (continuation.isActive) continuation.resume(results.firstOrNull()) }
+    override fun onError(errorMessage: String?) { if (continuation.isActive) continuation.resume(null) }
 }
 
 fun distanceKm(a: UserPlace, b: UserPlace): Double {

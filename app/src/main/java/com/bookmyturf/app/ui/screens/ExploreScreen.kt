@@ -84,7 +84,7 @@ fun ExploreScreen(vm: AppViewModel, nav: NavController) {
     }
     val filteredTournaments = remember(tournaments, query, sport) {
         tournaments.filter { tournament ->
-            tournament.active && (sport == null || tournament.sport == sport) &&
+            tournament.active && !isPast(tournament.date) && (sport == null || tournament.sport == sport) &&
                 (query.isBlank() || listOf(tournament.name, tournament.city, tournament.venue, tournament.sport.label).any { it.contains(query.trim(), true) })
         }.sortedBy { it.date }
     }

@@ -73,9 +73,16 @@ data class BookingRow(
     @SerialName("payment_status") val paymentStatus: String = "DEMO_PAID",
     @SerialName("transaction_id") val transactionId: String = ""
 ) {
+    private fun shownStatus(): BookingStatus {
+        val stored = runCatching { BookingStatus.valueOf(status) }.getOrDefault(BookingStatus.CONFIRMED)
+        val ended = java.time.LocalDate.parse(day).atStartOfDay().plusHours((startHour + duration).toLong())
+            .isBefore(java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Kolkata")))
+        return if (stored == BookingStatus.CONFIRMED && ended) BookingStatus.COMPLETED else stored
+    }
+
     fun toBooking() = Booking(
         id, turfId, turfName, appDate(day), "${appTime(startHour)} - ${appTime(startHour + duration)}", duration, amount,
-        runCatching { BookingStatus.valueOf(status) }.getOrDefault(BookingStatus.CONFIRMED),
+        shownStatus(),
         customer, paymentMethod, paymentStatus, transactionId
     )
 }

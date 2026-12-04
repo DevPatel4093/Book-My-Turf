@@ -73,7 +73,8 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
             repository.sessionEnded.collect { if (authRole.value != null) clearSignedInState() }
         }
         viewModelScope.launch {
-            runCatching { (repository as? SupabaseBookMyTurfRepository)?.restoreSession() }
+            // A slow or lost connection must not look like being signed out: stay on the opening screen and retry.
+            retryWhileOffline({ showMessage("No connection. Trying again…") }) { (repository as? SupabaseBookMyTurfRepository)?.restoreSession() }
                 .onSuccess { session -> session?.let(::acceptSession) }
                 .onFailure { showMessage(it.message ?: "Could not restore your session.") }
             sessionReady.value = true
@@ -130,7 +131,7 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
         val next = if (slot in current) {
             if (slot == current.firstOrNull() || slot == current.lastOrNull()) current - slot else return false
         } else {
-            if (current.isEmpty()) listOf(slot) else {
+            if (current.isEmpty()) listOf(slot) else if (!canAddSlot(current)) return false else {
                 val indexes = current.map { allSlots.indexOf(it) }
                 val index = allSlots.indexOf(slot)
                 if (index == (indexes.minOrNull() ?: index) - 1 || index == (indexes.maxOrNull() ?: index) + 1) (current + slot).sortedBy { allSlots.indexOf(it) } else return false
@@ -245,7 +246,12 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
     fun setTurfActive(id: String, active: Boolean) = write { requireAdmin(); repository.setTurfActive(id, active) }
     fun deleteTurf(id: String) = write("Turf removed. Existing booking records are retained.") { requireAdmin(); repository.deleteTurf(id) }
     fun upsertTurf(turf: Turf, onSaved: () -> Unit = {}) = write("Turf saved.", onSaved) { requireAdmin(); repository.upsertTurf(turf) }
-    fun upsertTournament(tournament: Tournament, onSaved: () -> Unit = {}) = write("Tournament saved.", onSaved) { requireAdmin(); repository.upsertTournament(tournament) }
+    private var savingTournament = false
+    fun upsertTournament(tournament: Tournament, onSaved: () -> Unit = {}) {
+        if (savingTournament) return
+        savingTournament = true
+        write("Tournament saved.", onSaved) { requireAdmin(); repository.upsertTournament(tournament) }.invokeOnCompletion { savingTournament = false }
+    }
     fun setTournamentActive(id: String, active: Boolean) = write { requireAdmin(); repository.setTournamentActive(id, active) }
     fun setTournamentRegistrationStatus(id: String, status: String) = write("Registration updated.") { requireAdmin(); repository.setTournamentRegistrationStatus(id, status) }
     fun registerTournament(tournament: Tournament, teamName: String, captainName: String, captainPhone: String, paymentMethod: String, onSaved: () -> Unit) {
@@ -293,4 +299,18 @@ class AppViewModel(private val repository: BookMyTurfRepository) : ViewModel() {
 class AppViewModelFactory(private val repository: BookMyTurfRepository) : androidx.lifecycle.ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T = AppViewModel(repository) as T
+}
+
+/** The server accepts 1 to 4 hours. */
+fun canAddSlot(chosen: List<TurfSlot>) = chosen.size < 4
+
+/** Repeats [block] while it fails for any reason other than the server refusing the request. */
+suspend fun <T> retryWhileOffline(onRetry: (Throwable) -> Unit, block: suspend () -> T): Result<T> {
+    while (true) {
+        val result = runCatching { block() }
+        val failure = result.exceptionOrNull()
+        if (failure == null || failure is ServerRejected || failure is kotlinx.coroutines.CancellationException) return result
+        onRetry(failure)
+        kotlinx.coroutines.delay(3_000)
+    }
 }
