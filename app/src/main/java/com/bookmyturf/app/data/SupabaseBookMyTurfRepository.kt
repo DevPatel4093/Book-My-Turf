@@ -99,11 +99,13 @@ class SupabaseBookMyTurfRepository : BookMyTurfRepository {
 
     suspend fun saveProfile(profile: UserProfile) {
         val uid = userId()
-        client.from("profiles").update({
-            set("name", profile.name)
-            set("phone", profile.phone)
-            set("location", profile.location)
-        }) { filter { eq("id", uid) } }
+        server {
+            client.from("profiles").update({
+                set("name", profile.name)
+                set("phone", profile.phone)
+                set("location", profile.location)
+            }) { filter { eq("id", uid) } }
+        }
         refresh()
     }
 

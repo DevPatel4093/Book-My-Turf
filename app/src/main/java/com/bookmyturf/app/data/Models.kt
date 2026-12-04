@@ -93,3 +93,9 @@ data class AdminUser(
     val name: String, val email: String, val phone: String,
     val bookings: Int, val spend: Int, val active: Boolean
 )
+
+fun profileEditError(name: String, phone: String): String? = when {
+    name.trim().length !in 2..120 -> "Enter your name."
+    phone.length != 10 || !phone.all(Char::isDigit) -> "Enter a 10-digit mobile number."
+    else -> null
+}

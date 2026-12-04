@@ -1,5 +1,8 @@
 package com.bookmyturf.app.ui.screens
 
+import com.bookmyturf.app.data.profileEditError
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -139,13 +142,15 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, onLogout: () -> Unit) {
     val bookings by vm.bookings.collectAsStateWithLifecycle()
     val turfs by vm.turfs.collectAsStateWithLifecycle()
     var confirmLogout by remember { mutableStateOf(false) }
+    var editing by rememberSaveable { mutableStateOf(false) }
+    if (editing) EditProfileDialog(p, onDismiss = { editing = false }) { vm.saveProfile(it); editing = false }
     LazyColumn(
         Modifier.fillMaxSize().background(Ink).statusBarsPadding(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         item { AccountHeading("Your profile", "A little about you. Everything for your game.") }
-        item { PlayerProfileHeader(p) }
+        item { PlayerProfileHeader(p) { editing = true } }
         item { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ProfileStat(bookings.count { it.status == BookingStatus.CONFIRMED }.toString(), "Upcoming", Modifier.weight(1f))
             ProfileStat(bookings.count { it.status == BookingStatus.COMPLETED }.toString(), "Played", Modifier.weight(1f))
@@ -172,7 +177,7 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, onLogout: () -> Unit) {
     if (confirmLogout) AlertDialog(onDismissRequest = { confirmLogout = false }, containerColor = Charcoal, shape = RoundedCornerShape(24.dp), title = { Text("Log out?") }, text = { Text("You can sign back in anytime.") }, confirmButton = { Button(onClick = onLogout, colors = ButtonDefaults.buttonColors(containerColor = Danger, contentColor = Color.White)) { Text("Log out") } }, dismissButton = { TextButton({ confirmLogout = false }) { Text("Stay", color = PulseLavender) } })
 }
 
-@Composable private fun PlayerProfileHeader(p: UserProfile) {
+@Composable private fun PlayerProfileHeader(p: UserProfile, onEdit: () -> Unit) {
     Surface(color = Charcoal, shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, Line)) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -183,13 +188,37 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, onLogout: () -> Unit) {
                     Text(p.name, fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
                     Text("Your player account", color = PulseLavender, style = MaterialTheme.typography.bodySmall)
                 }
+                IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, "Edit profile", tint = PulseLavender) }
             }
             HorizontalDivider(color = Line)
             AccountInfo(Icons.Default.LocationOn, p.location)
-            AccountInfo(Icons.Default.Call, p.phone)
+            AccountInfo(Icons.Default.Call, p.phone.ifBlank { "Add your mobile number" })
             AccountInfo(Icons.Default.Email, p.email)
         }
     }
+}
+
+@Composable private fun EditProfileDialog(p: UserProfile, onDismiss: () -> Unit, onSave: (UserProfile) -> Unit) {
+    var name by rememberSaveable { mutableStateOf(p.name) }
+    var phone by rememberSaveable { mutableStateOf(p.phone.filter(Char::isDigit).takeLast(10)) }
+    var error by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onDismiss, containerColor = Charcoal, shape = RoundedCornerShape(24.dp),
+        title = { Text("Edit profile") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(name, { name = it.take(120) }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(phone, { phone = it.filter(Char::isDigit).take(10) }, label = { Text("Mobile number") }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth())
+                error?.let { Text(it, color = Danger, style = MaterialTheme.typography.bodySmall) }
+            }
+        },
+        confirmButton = { Button(onClick = {
+            error = profileEditError(name, phone)
+            if (error == null) onSave(p.copy(name = name.trim(), phone = phone))
+        }) { Text("Save") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = PulseLavender) } }
+    )
 }
 
 @Composable private fun ProfileStat(value: String, label: String, modifier: Modifier = Modifier) {
