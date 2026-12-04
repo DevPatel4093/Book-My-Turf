@@ -30,12 +30,14 @@ val PulsePurpleDark = Color(0xFF32127A)
 val PulseLavender = Color(0xFFAE98FF)
 val WarmWhite = Color(0xFFFFF8EA)
 
+// Heavy weights draw one step lighter. Change the file on a line to make that weight bolder or lighter.
 val AppFont = FontFamily(
     Font(R.font.poppins_regular, weight = FontWeight.Normal),
-    Font(R.font.poppins_medium, weight = FontWeight.Medium),
-    Font(R.font.poppins_semibold, weight = FontWeight.SemiBold),
-    Font(R.font.poppins_bold, weight = FontWeight.Bold),
-    Font(R.font.poppins_extrabold, weight = FontWeight.ExtraBold)
+    Font(R.font.poppins_regular, weight = FontWeight.Medium),
+    Font(R.font.poppins_medium, weight = FontWeight.SemiBold),
+    Font(R.font.poppins_medium, weight = FontWeight.Bold),
+    Font(R.font.poppins_semibold, weight = FontWeight.ExtraBold),
+    Font(R.font.poppins_semibold, weight = FontWeight.Black)
 )
 
 private val DarkColors = darkColorScheme(
