@@ -188,7 +188,7 @@ fun HomeHighlights(onSport: (Sport) -> Unit, isVisible: Boolean) {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("In the spotlight", Modifier.padding(horizontal = 16.dp), fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
+        Text("In the spotlight", Modifier.padding(horizontal = 16.dp), fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val cardWidth = maxWidth * .66f
             val sidePreview = (maxWidth - cardWidth) / 2
@@ -237,7 +237,7 @@ fun HomeHighlights(onSport: (Sport) -> Unit, isVisible: Boolean) {
         val active = spotlights[pager.currentPage % spotlights.size]
         Crossfade(active, animationSpec = tween(220), label = "spotlightCopy") { item ->
             Column(Modifier.fillMaxWidth().padding(horizontal = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(item.title, fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
+                Text(item.title, fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
                 Spacer(Modifier.height(3.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(item.detail, color = TextMuted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)

@@ -30,12 +30,12 @@ val PulsePurpleDark = Color(0xFF32127A)
 val PulseLavender = Color(0xFFAE98FF)
 val WarmWhite = Color(0xFFFFF8EA)
 
-val AthleticDisplay = FontFamily(Font(R.font.bebas_neue, weight = FontWeight.Normal))
-val ManropeUi = FontFamily(
-    Font(R.font.manrope, weight = FontWeight.Normal),
-    Font(R.font.manrope, weight = FontWeight.Medium),
-    Font(R.font.manrope, weight = FontWeight.Bold),
-    Font(R.font.manrope, weight = FontWeight.ExtraBold)
+val AppFont = FontFamily(
+    Font(R.font.poppins_regular, weight = FontWeight.Normal),
+    Font(R.font.poppins_medium, weight = FontWeight.Medium),
+    Font(R.font.poppins_semibold, weight = FontWeight.SemiBold),
+    Font(R.font.poppins_bold, weight = FontWeight.Bold),
+    Font(R.font.poppins_extrabold, weight = FontWeight.ExtraBold)
 )
 
 private val DarkColors = darkColorScheme(
@@ -53,16 +53,21 @@ private val DarkColors = darkColorScheme(
 )
 
 val AppTypography = Typography(
-    displayLarge = TextStyle(fontFamily = AthleticDisplay, fontWeight = FontWeight.Normal, fontSize = 58.sp, lineHeight = 54.sp, letterSpacing = 1.1.sp),
-    displayMedium = TextStyle(fontFamily = AthleticDisplay, fontWeight = FontWeight.Normal, fontSize = 44.sp, lineHeight = 42.sp, letterSpacing = .8.sp),
-    headlineLarge = TextStyle(fontFamily = AthleticDisplay, fontWeight = FontWeight.Normal, fontSize = 36.sp, lineHeight = 36.sp, letterSpacing = .7.sp),
-    headlineMedium = TextStyle(fontFamily = AthleticDisplay, fontWeight = FontWeight.Normal, fontSize = 29.sp, lineHeight = 30.sp, letterSpacing = .55.sp),
-    titleLarge = TextStyle(fontFamily = AthleticDisplay, fontWeight = FontWeight.Normal, fontSize = 24.sp, lineHeight = 25.sp, letterSpacing = .5.sp),
-    titleMedium = TextStyle(fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp),
-    bodyLarge = TextStyle(fontFamily = ManropeUi, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp),
-    bodyMedium = TextStyle(fontFamily = ManropeUi, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
-    labelLarge = TextStyle(fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = 0.8.sp),
-    labelMedium = TextStyle(fontFamily = ManropeUi, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 0.55.sp)
+    displayLarge = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 48.sp),
+    displayMedium = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 40.sp),
+    headlineLarge = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 36.sp),
+    headlineMedium = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.Bold, fontSize = 23.sp, lineHeight = 30.sp),
+    titleLarge = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.Bold, fontSize = 19.sp, lineHeight = 26.sp),
+    titleMedium = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp),
+    bodyLarge = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp),
+    bodyMedium = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+    labelLarge = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = 0.8.sp),
+    labelMedium = TextStyle(fontFamily = AppFont, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 0.55.sp),
+    displaySmall = Typography().displaySmall.copy(fontFamily = AppFont),
+    headlineSmall = Typography().headlineSmall.copy(fontFamily = AppFont),
+    titleSmall = Typography().titleSmall.copy(fontFamily = AppFont),
+    bodySmall = Typography().bodySmall.copy(fontFamily = AppFont),
+    labelSmall = Typography().labelSmall.copy(fontFamily = AppFont)
 )
 
 private val AppShapes = Shapes(
@@ -83,11 +88,11 @@ fun AdminAppearance(content: @Composable () -> Unit) {
 }
 
 private val UserTypography = AppTypography.copy(
-    displayLarge = AppTypography.displayLarge.copy(fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, fontSize = 38.sp, lineHeight = 44.sp, letterSpacing = 0.sp),
-    displayMedium = AppTypography.displayMedium.copy(fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, fontSize = 32.sp, lineHeight = 39.sp, letterSpacing = 0.sp),
-    headlineLarge = AppTypography.headlineLarge.copy(fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, lineHeight = 35.sp, letterSpacing = 0.sp),
-    headlineMedium = AppTypography.headlineMedium.copy(fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, lineHeight = 31.sp, letterSpacing = 0.sp),
-    titleLarge = AppTypography.titleLarge.copy(fontFamily = ManropeUi, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 27.sp, letterSpacing = 0.sp)
+    displayLarge = AppTypography.displayLarge.copy(fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, fontSize = 38.sp, lineHeight = 44.sp, letterSpacing = 0.sp),
+    displayMedium = AppTypography.displayMedium.copy(fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, fontSize = 32.sp, lineHeight = 39.sp, letterSpacing = 0.sp),
+    headlineLarge = AppTypography.headlineLarge.copy(fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, lineHeight = 35.sp, letterSpacing = 0.sp),
+    headlineMedium = AppTypography.headlineMedium.copy(fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, lineHeight = 31.sp, letterSpacing = 0.sp),
+    titleLarge = AppTypography.titleLarge.copy(fontFamily = AppFont, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 27.sp, letterSpacing = 0.sp)
 )
 
 @Composable

@@ -126,17 +126,17 @@ fun TournamentCard(tournament: Tournament, onOpen: () -> Unit, modifier: Modifie
             }
         }
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text(tournament.name, fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(tournament.name, fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text("${tournament.venue}, ${tournament.city} · ${tournamentDate(tournament.date)}", color = TextMuted, style = MaterialTheme.typography.bodySmall, maxLines = 2)
             Text("${tournament.teamSize} players / team · Up to ${tournament.maxTeams} teams", color = PulseLavender, style = MaterialTheme.typography.labelSmall)
             HorizontalDivider(Modifier.padding(top = 5.dp), color = Line)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(formatInr(tournament.prizePool.toDouble()), fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+                    Text(formatInr(tournament.prizePool.toDouble()), fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
                     Text("Prize pool", color = TextMuted, style = MaterialTheme.typography.bodySmall)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(formatInr(tournament.entryFee.toDouble()), fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+                    Text(formatInr(tournament.entryFee.toDouble()), fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
                     Text("Entry / team · demo fee", color = TextMuted, style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -236,7 +236,7 @@ fun TournamentDetailsScreen(vm: AppViewModel, id: String, nav: NavController) {
         else {
             item { TournamentCard(tournament, onOpen = {}, modifier = Modifier.padding(horizontal = 16.dp)) }
             item { Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("About the event", fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+                Text("About the event", fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
                 Text(tournament.description, color = TextMuted)
                 Text("Rules", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
                 Text(tournament.rules, color = TextMuted)
@@ -250,7 +250,7 @@ fun TournamentDetailsScreen(vm: AppViewModel, id: String, nav: NavController) {
             } }
             else if (registrationOpen) {
                 item { Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Register your team", fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+                    Text("Register your team", fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
                     if (!checkout) {
                         Text("Team size: ${tournament.teamSize}. One team per account.", color = TextMuted, style = MaterialTheme.typography.bodySmall)
                         OutlinedTextField(teamName, { teamName = it }, Modifier.fillMaxWidth(), label = { Text("Team name") }, singleLine = true)

@@ -186,7 +186,7 @@ fun LoginScreen(vm: AppViewModel, onUser: () -> Unit, onAdmin: () -> Unit) {
                 if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = PulsePurple, strokeWidth = 2.dp)
                 else Image(painterResource(R.drawable.ic_google), null, Modifier.size(22.dp))
                 Spacer(Modifier.width(12.dp))
-                Text(if (busy) "Signing in…" else "Continue with Google", fontFamily = ManropeUi, fontWeight = FontWeight.Medium, fontSize = 16.sp)
+                Text(if (busy) "Signing in…" else "Continue with Google", fontFamily = AppFont, fontWeight = FontWeight.Medium, fontSize = 16.sp)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Lock, null, Modifier.size(14.dp), tint = TextMuted)

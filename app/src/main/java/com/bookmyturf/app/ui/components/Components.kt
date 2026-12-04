@@ -54,7 +54,7 @@ fun BrandMark(modifier: Modifier = Modifier, compact: Boolean = false, animatedC
         Text(
             "bookmyturf",
             color = WarmWhite,
-            fontFamily = ManropeUi,
+            fontFamily = AppFont,
             fontSize = if (compact) 27.sp else 43.sp,
             lineHeight = if (compact) 30.sp else 46.sp,
             fontWeight = FontWeight.ExtraBold,

@@ -80,7 +80,7 @@ fun MyBookingsScreen(vm: AppViewModel, nav: NavController) {
                     Icon(Icons.Default.SportsSoccer, null, tint = PulseLavender)
                 }
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                    Text(booking.turfName, fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+                    Text(booking.turfName, fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
                     Text(booking.id, color = TextMuted, style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -102,7 +102,7 @@ fun MyBookingsScreen(vm: AppViewModel, nav: NavController) {
     }
     if (showDetails) AlertDialog(
         onDismissRequest = { showDetails = false }, containerColor = Charcoal, shape = RoundedCornerShape(24.dp),
-        title = { Text(booking.turfName, fontFamily = ManropeUi, fontWeight = FontWeight.Bold) },
+        title = { Text(booking.turfName, fontFamily = AppFont, fontWeight = FontWeight.Bold) },
         text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(booking.id, color = PulseLavender)
             Text(booking.date); Text(booking.time)
@@ -180,7 +180,7 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, onLogout: () -> Unit) {
                     Text(p.name.split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }, color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
                 }
                 Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                    Text(p.name, fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+                    Text(p.name, fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
                     Text("Your player account", color = PulseLavender, style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -195,7 +195,7 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, onLogout: () -> Unit) {
 @Composable private fun ProfileStat(value: String, label: String, modifier: Modifier = Modifier) {
     Surface(modifier, color = Charcoal, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, Line)) {
         Column(Modifier.padding(vertical = 18.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(value, fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall, color = PulseLavender)
+            Text(value, fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall, color = PulseLavender)
             Text(label, color = TextMuted, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
         }
     }
@@ -203,7 +203,7 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, onLogout: () -> Unit) {
 
 @Composable private fun AccountHeading(title: String, subtitle: String) {
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Text(title, fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
+        Text(title, fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
         Text(subtitle, color = TextMuted, style = MaterialTheme.typography.bodyMedium)
     }
 }

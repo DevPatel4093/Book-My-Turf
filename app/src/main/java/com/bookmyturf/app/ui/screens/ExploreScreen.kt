@@ -105,7 +105,7 @@ fun ExploreScreen(vm: AppViewModel, nav: NavController) {
                         Text(profile.location, Modifier.padding(start = 5.dp), color = TextMuted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Spacer(Modifier.height(10.dp))
-                    Text("Find your next game", fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
+                    Text("Find your next game", fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
                     Text("Great spaces. Better games.", Modifier.padding(top = 5.dp), color = TextMuted, style = MaterialTheme.typography.bodyMedium)
                 }
                 IconButton(onClick = { nav.navigate(Routes.FAVORITES) }, modifier = Modifier.background(Steel, CircleShape)) {
@@ -148,7 +148,7 @@ fun ExploreScreen(vm: AppViewModel, nav: NavController) {
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(if (contentFilter == "Tournaments") "Tournaments for you" else sport?.let { "${it.label} picks" } ?: "Curated for you", fontFamily = ManropeUi, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                        Text(if (contentFilter == "Tournaments") "Tournaments for you" else sport?.let { "${it.label} picks" } ?: "Curated for you", fontFamily = AppFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                         Text("$resultCount results", color = TextMuted, style = MaterialTheme.typography.bodySmall)
                     }
                     OutlinedButton(onClick = { showFilters = true }, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, Line), colors = ButtonDefaults.outlinedButtonColors(contentColor = PulseLavender)) {
@@ -166,7 +166,7 @@ fun ExploreScreen(vm: AppViewModel, nav: NavController) {
         if (resultCount == 0) item(key = "explore-empty") {
             Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(Icons.Default.SearchOff, null, Modifier.size(44.dp), tint = PulseLavender)
-                Text(if (contentFilter == "Tournaments" && tournamentSyncUnavailable) "Tournaments unavailable" else "No matching results", fontFamily = ManropeUi, fontWeight = FontWeight.Bold)
+                Text(if (contentFilter == "Tournaments" && tournamentSyncUnavailable) "Tournaments unavailable" else "No matching results", fontFamily = AppFont, fontWeight = FontWeight.Bold)
                 Text(if (contentFilter == "Tournaments" && tournamentSyncUnavailable) "Tournament data cannot sync right now. Try again later." else "Try another search, sport or filter.", color = TextMuted, style = MaterialTheme.typography.bodySmall)
                 TextButton(onClick = resetFilters) { Text("Reset search & filters", color = PulseLavender) }
             }
@@ -180,7 +180,7 @@ fun ExploreScreen(vm: AppViewModel, nav: NavController) {
     }
     if (showFilters) ModalBottomSheet(onDismissRequest = { showFilters = false }, containerColor = Charcoal) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("Make it your game", fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
+            Text("Make it your game", fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
             Text("Show", color = TextMuted)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("All", "Turfs", "Tournaments").forEach { option -> ExploreChip(option, contentFilter == option) { vm.exploreContent.value = option } }
@@ -291,7 +291,7 @@ internal fun ExploreTurfCard(turf: Turf, isVisible: Boolean = true, onOpen: () -
         }
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(turf.name, Modifier.weight(1f), fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(turf.name, Modifier.weight(1f), fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.width(10.dp))
                 Icon(Icons.Default.Star, null, Modifier.size(16.dp), tint = Orange)
                 Text(" ${turf.rating}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
@@ -301,7 +301,7 @@ internal fun ExploreTurfCard(turf: Turf, isVisible: Boolean = true, onOpen: () -
             HorizontalDivider(Modifier.padding(top = 5.dp), color = Line)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("₹${turf.pricePerHour}", fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+                    Text("₹${turf.pricePerHour}", fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
                     Text("per hour", color = TextMuted, style = MaterialTheme.typography.bodySmall)
                 }
                 Button(onClick = onOpen, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = PulsePurple.copy(.25f), contentColor = PulseLavender)) {

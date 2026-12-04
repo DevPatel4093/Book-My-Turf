@@ -65,7 +65,7 @@ fun TurfDetailsScreen(vm: AppViewModel, id: String, nav: NavController) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(turf.name, Modifier.weight(1f), fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
+                        Text(turf.name, Modifier.weight(1f), fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
                         IconButton(onClick = { vm.toggleFavorite(turf.id) }) {
                             Icon(if (turf.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder, "Save arena", tint = PulseLavender)
                         }
@@ -179,13 +179,13 @@ fun SlotBookingScreen(vm: AppViewModel, id: String, nav: NavController) {
     }
     Scaffold(topBar = { BookingTopBar("Pick your slot", nav, true) }, bottomBar = {
         Surface(color = Charcoal, border = BorderStroke(1.dp, Line)) { Column(Modifier.navigationBarsPadding().padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text("${draft.slots.size} HOUR${if (draft.slots.size == 1) "" else "S"}", color = TextMuted, style = MaterialTheme.typography.labelMedium); Text(if (draft.slots.isEmpty()) "Select a slot" else formatInr(draft.turfFee), fontFamily = ManropeUi, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = if (draft.slots.isEmpty()) TextPrimary else PulseLavender) }; Text(draft.timeLabel, color = TextMuted, style = MaterialTheme.typography.bodyMedium) }
+            Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text("${draft.slots.size} HOUR${if (draft.slots.size == 1) "" else "S"}", color = TextMuted, style = MaterialTheme.typography.labelMedium); Text(if (draft.slots.isEmpty()) "Select a slot" else formatInr(draft.turfFee), fontFamily = AppFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = if (draft.slots.isEmpty()) TextPrimary else PulseLavender) }; Text(draft.timeLabel, color = TextMuted, style = MaterialTheme.typography.bodyMedium) }
             Spacer(Modifier.height(12.dp)); BookingButton("Review booking", { nav.navigate(Routes.SUMMARY) }, enabled = draft.slots.isNotEmpty())
         } }
     }, containerColor = Ink) { padding ->
         LazyColumn(Modifier.padding(padding).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item { Text(turf.name, fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall); Text("Choose a date", color = TextMuted, style = MaterialTheme.typography.labelMedium); Spacer(Modifier.height(10.dp)); LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(dates) { d -> BookingChip(d.second, draft.date == d.first) { vm.setBookingDate(d.first) } } } }
-            item { Row(verticalAlignment = Alignment.CenterVertically) { Text("Choose your time", fontFamily = ManropeUi, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium); Spacer(Modifier.weight(1f)); Box(Modifier.size(8.dp).background(PulseLavender, CircleShape)); Text(" Available", color = TextMuted, style = MaterialTheme.typography.bodyMedium); Spacer(Modifier.width(10.dp)); Box(Modifier.size(8.dp).background(Line, CircleShape)); Text(" Unavailable", color = TextMuted, style = MaterialTheme.typography.bodyMedium) } }
+            item { Text(turf.name, fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall); Text("Choose a date", color = TextMuted, style = MaterialTheme.typography.labelMedium); Spacer(Modifier.height(10.dp)); LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(dates) { d -> BookingChip(d.second, draft.date == d.first) { vm.setBookingDate(d.first) } } } }
+            item { Row(verticalAlignment = Alignment.CenterVertically) { Text("Choose your time", fontFamily = AppFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium); Spacer(Modifier.weight(1f)); Box(Modifier.size(8.dp).background(PulseLavender, CircleShape)); Text(" Available", color = TextMuted, style = MaterialTheme.typography.bodyMedium); Spacer(Modifier.width(10.dp)); Box(Modifier.size(8.dp).background(Line, CircleShape)); Text(" Unavailable", color = TextMuted, style = MaterialTheme.typography.bodyMedium) } }
             items(slots.chunked(2)) { row -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { slot -> SlotCard(slot, slot in draft.slots, Modifier.weight(1f)) { if (!vm.toggleSlot(slot, slots)) vm.showMessage("Choose consecutive available slots.") } }; if (row.size == 1) Spacer(Modifier.weight(1f)) } }
             item { Surface(color = PulseLavender.copy(.08f), shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, PulseLavender.copy(.3f))) { Row(Modifier.padding(14.dp)) { Icon(Icons.Default.Info, null, tint = PulseLavender); Spacer(Modifier.width(10.dp)); Text("Select adjacent available slots for a longer game. Booked and blocked slots cannot be selected.", color = TextMuted) } } }
         }
@@ -216,7 +216,7 @@ fun BookingSummaryScreen(vm: AppViewModel, nav: NavController) {
     }
 }
 
-@Composable private fun SummaryRow(label: String, value: String, total: Boolean = false) { Row(Modifier.fillMaxWidth().padding(vertical = 9.dp)) { Text(label, Modifier.weight(1f), color = if (total) TextPrimary else TextMuted, fontWeight = if (total) FontWeight.Black else FontWeight.Normal); Text(value, Modifier.weight(1.2f), textAlign = TextAlign.End, color = if (total) PulseLavender else TextPrimary, fontFamily = ManropeUi, style = if (total) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold) } }
+@Composable private fun SummaryRow(label: String, value: String, total: Boolean = false) { Row(Modifier.fillMaxWidth().padding(vertical = 9.dp)) { Text(label, Modifier.weight(1f), color = if (total) TextPrimary else TextMuted, fontWeight = if (total) FontWeight.Black else FontWeight.Normal); Text(value, Modifier.weight(1.2f), textAlign = TextAlign.End, color = if (total) PulseLavender else TextPrimary, fontFamily = AppFont, style = if (total) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold) } }
 
 @Composable
 fun PaymentScreen(vm: AppViewModel, nav: NavController) {
@@ -306,13 +306,13 @@ fun PaymentScreen(vm: AppViewModel, nav: NavController) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(turf?.name ?: "Sports Arena", fontWeight = FontWeight.ExtraBold, fontFamily = ManropeUi, style = MaterialTheme.typography.titleMedium)
+                            Text(turf?.name ?: "Sports Arena", fontWeight = FontWeight.ExtraBold, fontFamily = AppFont, style = MaterialTheme.typography.titleMedium)
                             Text("${draft.date} • ${draft.timeLabel}", color = TextMuted, style = MaterialTheme.typography.bodySmall)
                             Text("${draft.slots.size} hour duration", color = PulseLavender, style = MaterialTheme.typography.labelSmall)
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text("AMOUNT DUE", color = TextMuted, style = MaterialTheme.typography.labelSmall)
-                            Text(formatInr(draft.total), color = PulseLavender, fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+                            Text(formatInr(draft.total), color = PulseLavender, fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
                         }
                     }
                 }
@@ -469,7 +469,7 @@ fun PaymentScreen(vm: AppViewModel, nav: NavController) {
                         color = PulseLavender,
                         strokeWidth = 4.dp
                     )
-                    Text("Processing Payment…", fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
+                    Text("Processing Payment…", fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
                     Text("Communicating with UPI Banking Server", style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
                     Text("Please do not press back or close the app.", style = MaterialTheme.typography.bodySmall, color = TextMuted, textAlign = TextAlign.Center)
                     Surface(
@@ -526,7 +526,7 @@ fun ConfirmationScreen(vm: AppViewModel, nav: NavController) {
             Icon(Icons.Default.CheckCircle, null, Modifier.size(64.dp), tint = PulseLavender)
         }
         Spacer(Modifier.height(16.dp))
-        Text("Payment Successful!", fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
+        Text("Payment Successful!", fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
         Text("Your turf slot is locked in and confirmed.", color = TextMuted)
         Spacer(Modifier.height(18.dp))
 
@@ -586,7 +586,7 @@ fun ConfirmationScreen(vm: AppViewModel, nav: NavController) {
 }
 
 @Composable
-fun ErrorState(title: String, message: String, action: () -> Unit) { Column(Modifier.fillMaxSize().background(Ink).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { Icon(Icons.Default.ErrorOutline, null, Modifier.size(58.dp), tint = Danger); Spacer(Modifier.height(18.dp)); Text(title, fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall); Spacer(Modifier.height(8.dp)); Text(message, color = TextMuted, textAlign = TextAlign.Center); Spacer(Modifier.height(20.dp)); Button(onClick = action, colors = ButtonDefaults.buttonColors(containerColor = PulseLavender, contentColor = Ink)) { Text("TRY AGAIN") } } }
+fun ErrorState(title: String, message: String, action: () -> Unit) { Column(Modifier.fillMaxSize().background(Ink).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { Icon(Icons.Default.ErrorOutline, null, Modifier.size(58.dp), tint = Danger); Spacer(Modifier.height(18.dp)); Text(title, fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall); Spacer(Modifier.height(8.dp)); Text(message, color = TextMuted, textAlign = TextAlign.Center); Spacer(Modifier.height(20.dp)); Button(onClick = action, colors = ButtonDefaults.buttonColors(containerColor = PulseLavender, contentColor = Ink)) { Text("TRY AGAIN") } } }
 
 
 
@@ -597,7 +597,7 @@ private fun BookingTopBar(title: String, nav: NavController, showBack: Boolean =
             Icon(Icons.Default.ChevronLeft, "Back", tint = TextPrimary)
         }
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
-            Text(title, fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+            Text(title, fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
             Text("Make time for your game", color = TextMuted, style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -614,7 +614,7 @@ private fun BookingButton(text: String, onClick: () -> Unit, modifier: Modifier 
 
 @Composable
 private fun BookingSectionTitle(title: String) {
-    Text(title, Modifier.padding(bottom = 12.dp), fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+    Text(title, Modifier.padding(bottom = 12.dp), fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
 }
 
 @Composable

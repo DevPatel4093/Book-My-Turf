@@ -341,7 +341,7 @@ fun UserBottomBar(
 fun UserTopBar(title: String? = null, nav: NavController, showBack: Boolean = false, animateBrand: Boolean = true) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         if (showBack) IconButton(onClick = { nav.popBackStack() }, modifier = Modifier.background(Steel, CircleShape)) { Icon(Icons.Default.ChevronLeft, "Back") }
-        Text(title ?: "bookmyturf", Modifier.weight(1f).padding(start = if (showBack) 12.dp else 0.dp), fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+        Text(title ?: "bookmyturf", Modifier.weight(1f).padding(start = if (showBack) 12.dp else 0.dp), fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
         IconButton(onClick = { nav.navigate(Routes.FAVORITES) }) { Icon(Icons.Outlined.FavoriteBorder, "Saved turfs", tint = PulseLavender) }
     }
 }
@@ -558,8 +558,8 @@ private fun DistrictHomeTopBar(location: String, unread: Int, nav: NavController
             Row(Modifier.weight(1f).clickable(onClick = onLocationClick), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.LocationOn, "Choose location", tint = Color.White.copy(.95f), modifier = Modifier.size(28.dp))
                 Column(Modifier.padding(start = 10.dp)) {
-                    Text("PLAYING NEAR", color = PulseLavender, fontFamily = ManropeUi, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
-                    Text(location, color = Color.White, fontFamily = ManropeUi, fontWeight = FontWeight.Medium, maxLines = 2)
+                    Text("PLAYING NEAR", color = PulseLavender, fontFamily = AppFont, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                    Text(location, color = Color.White, fontFamily = AppFont, fontWeight = FontWeight.Medium, maxLines = 2)
                 }
             }
             BadgedBox(badge = { if (unread > 0) Badge(containerColor = PulsePurple, contentColor = Color.White) { Text(unread.toString()) } }) {
@@ -598,7 +598,7 @@ private fun AnimatedSearchHint(selectedSport: Sport?, selectedCity: String?) {
         else -> hints[hintIndex]
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text("Search ", color = TextMuted, fontFamily = ManropeUi, style = MaterialTheme.typography.bodyMedium)
+        Text("Search ", color = TextMuted, fontFamily = AppFont, style = MaterialTheme.typography.bodyMedium)
         Box(Modifier.weight(1f).height(24.dp), contentAlignment = Alignment.CenterStart) {
             AnimatedContent(
                 targetState = text,
@@ -611,7 +611,7 @@ private fun AnimatedSearchHint(selectedSport: Sport?, selectedCity: String?) {
                 Text(
                     hint,
                     color = TextMuted,
-                    fontFamily = ManropeUi,
+                    fontFamily = AppFont,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -761,7 +761,7 @@ fun UserHomeScreen(vm: AppViewModel, nav: NavController) {
             item(key = "explore-title") {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Explore", fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineMedium)
+                        Text("Explore", fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineMedium)
                         Text("Pick a sport and find your arena", color = TextMuted, style = MaterialTheme.typography.bodySmall)
                     }
                     if (selectedSport != null) TextButton(onClick = { selectedSport = null }) { Text("SHOW ALL", color = PulseLavender) }
@@ -800,7 +800,7 @@ fun UserHomeScreen(vm: AppViewModel, nav: NavController) {
                 Column(Modifier.padding(horizontal = 16.dp)) {
                     Text(
                         selectedSport?.let { "${it.label} picks for you" } ?: "Curated for you",
-                        fontFamily = ManropeUi,
+                        fontFamily = AppFont,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.headlineSmall
                     )
@@ -829,7 +829,7 @@ fun UserHomeScreen(vm: AppViewModel, nav: NavController) {
             item(key = "tournament-title") {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Tournaments for you", fontFamily = ManropeUi, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
+                        Text("Tournaments for you", fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
                         Text("Bring your team. Play for the prize.", color = TextMuted, style = MaterialTheme.typography.bodySmall)
                     }
                     TextButton(onClick = { vm.exploreContent.value = "Tournaments"; nav.navigate(Routes.EXPLORE) }) { Text("SEE ALL", color = PulseLavender) }
