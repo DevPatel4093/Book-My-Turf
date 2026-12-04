@@ -2,6 +2,8 @@
 
 package com.bookmyturf.app.ui.screens
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -341,7 +343,7 @@ fun UserBottomBar(
 fun UserTopBar(title: String? = null, nav: NavController, showBack: Boolean = false, animateBrand: Boolean = true) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         if (showBack) IconButton(onClick = { nav.popBackStack() }, modifier = Modifier.background(Steel, CircleShape)) { Icon(Icons.Default.ChevronLeft, "Back") }
-        Text(title ?: "bookmyturf", Modifier.weight(1f).padding(start = if (showBack) 12.dp else 0.dp), fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
+        Text(title ?: "book my turf", Modifier.weight(1f).padding(start = if (showBack) 12.dp else 0.dp), fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleLarge)
         IconButton(onClick = { nav.navigate(Routes.FAVORITES) }) { Icon(Icons.Outlined.FavoriteBorder, "Saved turfs", tint = PulseLavender) }
     }
 }
@@ -725,15 +727,7 @@ fun UserHomeScreen(vm: AppViewModel, nav: NavController) {
             item(key = "header") {
                 Column {
                     DistrictHomeTopBar(locationLabel, notifications.count { it.unread }, nav) { showLocationPicker = true }
-                    Box(Modifier.fillMaxWidth().height(18.dp), contentAlignment = Alignment.BottomCenter) {
-                        Image(
-                            painter = painterResource(R.drawable.bookmyturf_wordmark),
-                            contentDescription = "BookMyTurf",
-                            modifier = Modifier.width(136.dp).aspectRatio(2095f / 472f).offset(y = (-3).dp),
-                            contentScale = ContentScale.Fit,
-                            colorFilter = ColorFilter.tint(Color.White)
-                        )
-                    }
+                    Text("book my turf", Modifier.fillMaxWidth(), color = Color.White, textAlign = TextAlign.Center, fontFamily = AppFont, fontSize = 22.sp)
                 }
             }
             item(key = "search") {
