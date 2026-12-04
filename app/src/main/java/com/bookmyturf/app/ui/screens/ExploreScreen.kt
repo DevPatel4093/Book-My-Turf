@@ -58,6 +58,7 @@ fun ExploreScreen(vm: AppViewModel, nav: NavController) {
     val tournamentSyncUnavailable by vm.tournamentSyncUnavailable.collectAsStateWithLifecycle()
     val contentFilter by vm.exploreContent
     val profile by vm.profile
+    val myCity = profile.location.substringBefore(',').trim()
     var query by rememberSaveable { mutableStateOf("") }
     var sport by rememberSaveable { mutableStateOf<Sport?>(null) }
     var venue by rememberSaveable { mutableStateOf("All venues") }
@@ -67,7 +68,7 @@ fun ExploreScreen(vm: AppViewModel, nav: NavController) {
     val density = LocalDensity.current
     // UserBottomBar occupies 86.dp above the system navigation inset.
     val bottomObstruction = with(density) { 86.dp.roundToPx() } + WindowInsets.navigationBars.getBottom(density)
-    val filtered = remember(turfs, query, sport, venue, sort) {
+    val filtered = remember(turfs, query, sport, venue, sort, myCity) {
         val search = query.trim()
         turfs.filter { t ->
             t.active && (search.isBlank() || listOf(t.name, t.city, t.area).any { it.contains(search, true) } ||
@@ -79,14 +80,14 @@ fun ExploreScreen(vm: AppViewModel, nav: NavController) {
                 "Price: low to high" -> results.sortedBy { it.pricePerHour }
                 "Top rated" -> results.sortedByDescending { it.rating }
                 else -> results.sortedBy { it.distanceKm }
-            }
+            }.sortedBy { !it.city.equals(myCity, ignoreCase = true) } // chosen city first, order kept within
         }
     }
-    val filteredTournaments = remember(tournaments, query, sport) {
+    val filteredTournaments = remember(tournaments, query, sport, myCity) {
         tournaments.filter { tournament ->
             tournament.active && !isPast(tournament.date) && (sport == null || tournament.sport == sport) &&
                 (query.isBlank() || listOf(tournament.name, tournament.city, tournament.venue, tournament.sport.label).any { it.contains(query.trim(), true) })
-        }.sortedBy { it.date }
+        }.sortedWith(compareBy({ !it.city.equals(myCity, ignoreCase = true) }, { it.date }))
     }
     val resultCount = (if (contentFilter == "Tournaments") 0 else filtered.size) + (if (contentFilter == "Turfs") 0 else filteredTournaments.size)
     val resetFilters = { query = ""; sport = null; venue = "All venues"; sort = "Nearest"; vm.exploreContent.value = "All" }
@@ -171,11 +172,14 @@ fun ExploreScreen(vm: AppViewModel, nav: NavController) {
                 TextButton(onClick = resetFilters) { Text("Reset search & filters", color = PulseLavender) }
             }
         }
-        if (contentFilter != "Turfs") items(filteredTournaments, key = { "tournament-${it.id}" }) { tournament ->
-            TournamentCard(tournament, { nav.navigate(Routes.tournament(tournament.id)) }, Modifier.padding(horizontal = 16.dp))
-        }
-        if (contentFilter != "Tournaments") items(filtered, key = { it.id }) { turf ->
-            ExploreTurfCard(turf, !showFilters, { nav.navigate(Routes.turf(turf.id)) }, { vm.toggleFavorite(turf.id) })
+        // The chosen city's tournaments and turfs come first, then everywhere else.
+        listOf(true, false).forEach { inMyCity ->
+            if (contentFilter != "Turfs") items(filteredTournaments.filter { it.city.equals(myCity, true) == inMyCity }, key = { "tournament-${it.id}" }) { tournament ->
+                TournamentCard(tournament, { nav.navigate(Routes.tournament(tournament.id)) }, Modifier.padding(horizontal = 16.dp))
+            }
+            if (contentFilter != "Tournaments") items(filtered.filter { it.city.equals(myCity, true) == inMyCity }, key = { it.id }) { turf ->
+                ExploreTurfCard(turf, !showFilters, { nav.navigate(Routes.turf(turf.id)) }, { vm.toggleFavorite(turf.id) })
+            }
         }
     }
     if (showFilters) ModalBottomSheet(onDismissRequest = { showFilters = false }, containerColor = Charcoal) {
