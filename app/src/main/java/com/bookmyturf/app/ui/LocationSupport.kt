@@ -47,7 +47,8 @@ suspend fun detectUserPlace(context: Context): UserPlace? {
 
 suspend fun geocodeCity(context: Context, city: String): UserPlace? {
     val result = geocode(context, "$city, India") ?: return null
-    return UserPlace(result.locality ?: result.subAdminArea ?: city, result.latitude, result.longitude)
+    // Keep the picked name: venues and tournaments are matched on it.
+    return UserPlace(city, result.latitude, result.longitude)
 }
 
 private suspend fun reverseGeocode(context: Context, lat: Double, lon: Double): String? =
