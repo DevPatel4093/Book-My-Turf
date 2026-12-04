@@ -164,12 +164,12 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, onLogout: () -> Unit) {
             ProfileItem("Terms & conditions", Icons.Outlined.Description) { vm.showMessage("Terms & conditions are not available in this demo.") },
             ProfileItem("Privacy policy", Icons.Outlined.Shield) { vm.showMessage("Privacy policy is not available in this demo.") }
         )) }
-        item { OutlinedButton(onClick = { confirmLogout = true }, Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = Danger), border = BorderStroke(1.dp, Danger.copy(.3f))) {
+        item { Button(onClick = { confirmLogout = true }, Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = Danger, contentColor = Color.White)) {
             Icon(Icons.Default.Logout, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Log out")
         } }
         item { Text("BookMyTurf · Demo", Modifier.fillMaxWidth(), color = TextMuted.copy(.6f), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center) }
     }
-    if (confirmLogout) AlertDialog(onDismissRequest = { confirmLogout = false }, containerColor = Charcoal, shape = RoundedCornerShape(24.dp), title = { Text("Log out?") }, text = { Text("You can sign back in anytime.") }, confirmButton = { TextButton(onClick = onLogout) { Text("Log out", color = Danger) } }, dismissButton = { TextButton({ confirmLogout = false }) { Text("Stay", color = PulseLavender) } })
+    if (confirmLogout) AlertDialog(onDismissRequest = { confirmLogout = false }, containerColor = Charcoal, shape = RoundedCornerShape(24.dp), title = { Text("Log out?") }, text = { Text("You can sign back in anytime.") }, confirmButton = { Button(onClick = onLogout, colors = ButtonDefaults.buttonColors(containerColor = Danger, contentColor = Color.White)) { Text("Log out") } }, dismissButton = { TextButton({ confirmLogout = false }) { Text("Stay", color = PulseLavender) } })
 }
 
 @Composable private fun PlayerProfileHeader(p: UserProfile) {

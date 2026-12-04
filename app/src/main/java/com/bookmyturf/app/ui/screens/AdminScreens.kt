@@ -258,6 +258,6 @@ fun AdminDashboardScreen(vm: AppViewModel, nav: NavController, onLogout: () -> U
             }
         } }
         item { Text("Account, venue and booking data are stored in Supabase. Payments are simulated.", color = TextMuted) }
-        item { OutlinedButton(logout, Modifier.fillMaxWidth()) { Text("LOGOUT ADMIN", color = Danger) } }
+        item { Button(logout, Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Danger, contentColor = Color.White)) { Text("LOGOUT ADMIN") } }
     }
 }
