@@ -76,7 +76,7 @@ fun AdminDashboardScreen(vm: AppViewModel, nav: NavController, onLogout: () -> U
     }
 }
 
-@Composable private fun AdminHeader(section: AdminSection, logout: () -> Unit) { Row(Modifier.fillMaxWidth().statusBarsPadding().height(70.dp).background(Ink).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(section.label.uppercase(), style = MaterialTheme.typography.headlineMedium); Text("BOOKMYTURF OPERATIONS", color = TextMuted, style = MaterialTheme.typography.labelMedium) }; Surface(color = Lime.copy(.12f), shape = RoundedCornerShape(6.dp)) { Text("FIREBASE", Modifier.padding(horizontal = 9.dp, vertical = 6.dp), color = Lime, style = MaterialTheme.typography.labelMedium) }; IconButton(logout) { Icon(Icons.Default.Logout, "Logout", tint = TextMuted) } } }
+@Composable private fun AdminHeader(section: AdminSection, logout: () -> Unit) { Row(Modifier.fillMaxWidth().statusBarsPadding().height(70.dp).background(Ink).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(section.label.uppercase(), style = MaterialTheme.typography.headlineMedium); Text("BOOKMYTURF OPERATIONS", color = TextMuted, style = MaterialTheme.typography.labelMedium) }; Surface(color = Lime.copy(.12f), shape = RoundedCornerShape(6.dp)) { Text("SUPABASE", Modifier.padding(horizontal = 9.dp, vertical = 6.dp), color = Lime, style = MaterialTheme.typography.labelMedium) }; IconButton(logout) { Icon(Icons.Default.Logout, "Logout", tint = TextMuted) } } }
 
 @Composable private fun AdminContent(content: LazyListScope.() -> Unit) { LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 14.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content) }
 
@@ -257,7 +257,7 @@ fun AdminDashboardScreen(vm: AppViewModel, nav: NavController, onLogout: () -> U
                 Switch(operations.settings["acceptBookings"] != false, { enabled -> vm.updateOperations { it.copy(settings = it.settings + ("acceptBookings" to enabled)) } })
             }
         } }
-        item { Text("Account and venue data use Firebase. Billing remains disabled: photo uploads and online booking are paused. Existing local demo data has not been uploaded.", color = TextMuted) }
+        item { Text("Account, venue and booking data are stored in Supabase. Payments are simulated.", color = TextMuted) }
         item { OutlinedButton(logout, Modifier.fillMaxWidth()) { Text("LOGOUT ADMIN", color = Danger) } }
     }
 }

@@ -23,6 +23,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.util.UUID
 
+data class CloudSession(val profile: UserProfile, val admin: Boolean)
+
 /**
  * Supabase auth and data. Row-level security on the server decides what each account can see.
  * ponytail: no live sync; data reloads after each write and on app resume. Add Realtime if two phones must update instantly.

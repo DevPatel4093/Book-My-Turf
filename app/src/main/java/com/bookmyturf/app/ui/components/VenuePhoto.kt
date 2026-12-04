@@ -159,7 +159,7 @@ private fun decodeStreamWithResize(context: Context, uri: Uri): Bitmap? {
 /**
  * When admin selects a photo from the device gallery, this downsamples it,
  * compresses it to 75% quality JPEG, and converts it into a Base64 data URI
- * so it can be stored directly in Firestore without requiring Firebase Cloud Storage.
+ * so it can be stored directly in the venue row without a file storage service.
  */
 suspend fun importVenuePhoto(context: Context, uri: Uri): String = withContext(Dispatchers.IO) {
     val bitmap = decodeStreamWithResize(context, uri) ?: error("This photo could not be opened. Choose a JPG or PNG.")

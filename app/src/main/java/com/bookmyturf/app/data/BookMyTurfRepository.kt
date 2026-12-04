@@ -24,11 +24,6 @@ interface BookMyTurfRepository {
     suspend fun upsertTurf(turf: Turf)
 }
 
-/**
- * Production implementations plug in here. FirebaseAuth owns identity; Firestore
- * backs users/turfs/slots/bookings/payments/reviews/favorites/coupons/notifications/admins;
- * Storage owns venue media; FCM delivers reminders. The UI never receives secrets.
- */
 interface AuthGateway {
     suspend fun signIn(emailOrMobile: String, password: String): Result<UserProfile>
     suspend fun register(name: String, mobile: String, email: String, password: String): Result<UserProfile>
