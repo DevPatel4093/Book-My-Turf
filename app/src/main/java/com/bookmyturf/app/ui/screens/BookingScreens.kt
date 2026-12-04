@@ -203,7 +203,7 @@ fun SlotBookingScreen(vm: AppViewModel, id: String, nav: NavController) {
 
 @Composable
 fun BookingSummaryScreen(vm: AppViewModel, nav: NavController) {
-    val d by vm.bookingDraft; val turf = d.turf ?: return ErrorState("NO BOOKING", "Choose a turf and slot first.") { nav.navigate(Routes.EXPLORE) }
+    val d by vm.bookingDraft; val turf = d.turf ?: return ErrorState("NO BOOKING", "Choose a turf and slot first.") { nav.openTab(Routes.EXPLORE) }
     Scaffold(topBar = { BookingTopBar("Booking summary", nav, true) }, bottomBar = { Surface(color = Ink) { BookingButton("Pay ${formatInr(d.total)}", { nav.navigate(Routes.PAYMENT) }, Modifier.navigationBarsPadding().padding(16.dp), icon = Icons.Default.Lock) } }, containerColor = Ink) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(18.dp)) {
             Box(Modifier.clip(RoundedCornerShape(22.dp))) { VenuePhotoCarousel(turf) }

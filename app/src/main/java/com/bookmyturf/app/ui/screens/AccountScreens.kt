@@ -64,7 +64,7 @@ fun MyBookingsScreen(vm: AppViewModel, nav: NavController) {
                     Icon(Icons.Outlined.ConfirmationNumber, null, Modifier.size(44.dp), tint = PulseLavender)
                     Text("No ${labels[tab].lowercase()} games", fontWeight = FontWeight.ExtraBold)
                     Text("Your next game starts with finding an arena.", color = TextMuted, textAlign = TextAlign.Center)
-                    Button(onClick = { nav.navigate(Routes.EXPLORE) }, colors = ButtonDefaults.buttonColors(containerColor = PulsePurple, contentColor = Color.White), shape = RoundedCornerShape(14.dp)) { Text("Explore turfs") }
+                    Button(onClick = { nav.openTab(Routes.EXPLORE) }, colors = ButtonDefaults.buttonColors(containerColor = PulsePurple, contentColor = Color.White), shape = RoundedCornerShape(14.dp)) { Text("Explore turfs") }
                 }
             }
         }
@@ -158,7 +158,7 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, onLogout: () -> Unit) {
         } }
         item { Text("Your activity", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium) }
         item { ProfileGroup(listOf(
-            ProfileItem("My bookings", Icons.Outlined.ConfirmationNumber) { nav.navigate(Routes.BOOKINGS) },
+            ProfileItem("My bookings", Icons.Outlined.ConfirmationNumber) { nav.openTab(Routes.BOOKINGS) },
             ProfileItem("Saved turfs", Icons.Outlined.FavoriteBorder) { nav.navigate(Routes.FAVORITES) { launchSingleTop = true } },
             ProfileItem("Payment history", Icons.Outlined.ReceiptLong) { vm.showMessage("Demo payment history is available in bookings.") }
         )) }

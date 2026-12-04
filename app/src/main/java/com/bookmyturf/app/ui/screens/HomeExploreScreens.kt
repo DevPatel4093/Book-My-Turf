@@ -178,16 +178,14 @@ fun UserBottomBar(
     modifier: Modifier = Modifier,
     scrollState: BottomBarScrollState = rememberBottomBarScrollState()
 ) {
-    var requestedRoute by remember { mutableStateOf<String?>(null) }
-    val selectedRoute = requestedRoute ?: current
+    val selectedRoute = current
     val selectedIndex = userNav.indexOfFirst { it.route == selectedRoute }.coerceAtLeast(0)
     val tracker = remember { Animatable(selectedIndex.toFloat()) }
     val itemMotions = remember {
         List(userNav.size) { index -> Animatable(if (index == selectedIndex) 1f else 0f) }
     }
 
-    LaunchedEffect(selectedIndex, current) {
-        val destination = requestedRoute
+    LaunchedEffect(selectedIndex) {
         coroutineScope {
             launch {
                 tracker.animateTo(
@@ -203,17 +201,6 @@ fun UserBottomBar(
                     )
                 }
             }
-        }
-        if (destination != null && destination == requestedRoute) {
-            if (destination != current) {
-                nav.navigate(destination) {
-                    popUpTo(Routes.USER) { saveState = true }
-                    launchSingleTop = true
-                    restoreState = true
-                }
-                scrollState.expand()
-            }
-            requestedRoute = null
         }
     }
 
@@ -298,7 +285,8 @@ fun UserBottomBar(
                                     role = Role.Tab,
                                     onClick = {
                                         if (!selected) {
-                                            requestedRoute = item.route
+                                            nav.openTab(item.route)
+                                            scrollState.expand()
                                         } else {
                                             scrollState.expand()
                                         }
@@ -336,6 +324,17 @@ fun UserBottomBar(
                 }
             }
         }
+    }
+}
+
+/** Every move to a main tab goes through here, so the bottom bar always works. */
+fun NavController.openTab(route: String) {
+    // Home is popped back to: restoring saved state while going Home brought the old screen straight back.
+    if (route == Routes.USER && popBackStack(Routes.USER, false)) return
+    navigate(route) {
+        popUpTo(Routes.USER) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }
 
@@ -408,7 +407,7 @@ private fun PlayerGameProfile(nav: NavController, player: UserProfile, games: In
     val levelProgress by animateFloatAsState(if (started) .72f else 0f, tween(720, easing = FastOutSlowInEasing), label = "playerLevel")
     val gameCount by animateIntAsState(if (started) games else 0, tween(650, easing = FastOutSlowInEasing), label = "gameCount")
     LaunchedEffect(Unit) { started = true }
-    Surface(onClick = { nav.navigate(Routes.PROFILE) }, color = Charcoal, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, PulseLavender.copy(.2f))) {
+    Surface(onClick = { nav.openTab(Routes.PROFILE) }, color = Charcoal, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, PulseLavender.copy(.2f))) {
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(58.dp)) {
                 Image(painterResource(R.drawable.player_arjun), "Arjun Patel", Modifier.fillMaxSize().clip(CircleShape).border(2.dp, PulseLavender, CircleShape), contentScale = ContentScale.Crop)
@@ -568,7 +567,7 @@ private fun DistrictHomeTopBar(location: String, unread: Int, nav: NavController
             BadgedBox(badge = { if (unread > 0) Badge(containerColor = PulsePurple, contentColor = Color.White) { Text(unread.toString()) } }) {
                 IconButton(onClick = { nav.navigate(Routes.NOTIFICATIONS) { launchSingleTop = true } }) { Icon(Icons.Outlined.Notifications, "Notifications", tint = Color.White) }
             }
-            IconButton(onClick = { nav.navigate(Routes.PROFILE) }) {
+            IconButton(onClick = { nav.openTab(Routes.PROFILE) }) {
                 Icon(Icons.Outlined.AccountCircle, "Profile", modifier = Modifier.size(31.dp), tint = Color.White)
             }
         }
@@ -827,7 +826,7 @@ fun UserHomeScreen(vm: AppViewModel, nav: NavController) {
                         Text("Tournaments for you", fontFamily = AppFont, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.headlineSmall)
                         Text("Bring your team. Play for the prize.", color = TextMuted, style = MaterialTheme.typography.bodySmall)
                     }
-                    TextButton(onClick = { vm.exploreContent.value = "Tournaments"; nav.navigate(Routes.EXPLORE) }) { Text("SEE ALL", color = PulseLavender) }
+                    TextButton(onClick = { vm.exploreContent.value = "Tournaments"; nav.openTab(Routes.EXPLORE) }) { Text("SEE ALL", color = PulseLavender) }
                 }
             }
             if (recommendedTournaments.isEmpty()) item(key = "no-tournaments") {
